@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "72441839953",
+    "project_id": "fitsync-0067",
+    "storage_bucket": "fitsync-0067.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:72441839953:android:9d99f328f003f297d99370",
+        "android_client_info": {
+          "package_name": "com.example.fitsync"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOM58tTODawzKJ5iesgfAN8l5eOJfSpkU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

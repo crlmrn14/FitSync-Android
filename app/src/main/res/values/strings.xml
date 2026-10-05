@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">FitSync</string>
+
+    <!-- Bottom bar -->
+    <string name="nav_home">Home</string>
+    <string name="nav_schedule">Schedule a visit</string>
+    <string name="nav_profile">Profile</string>
+</resources>
