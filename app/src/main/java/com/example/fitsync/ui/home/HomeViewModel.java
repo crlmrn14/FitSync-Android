@@ -1,13 +1,15 @@
 package com.example.fitsync.ui.home;
 
-import android.text.TextUtils;
-
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.fitsync.data.AuthRepository;
 import com.example.fitsync.data.model.User;
+import com.example.fitsync.util.FormUtils;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /** Used by the bottom-bar screens (Home, Profile) and the Profile details screen. */
 public class HomeViewModel extends ViewModel {
@@ -38,16 +40,30 @@ public class HomeViewModel extends ViewModel {
         });
     }
 
-    /** Saves the six editable profile fields. Everything else on the profile is read-only. */
+    /**
+     * Checks the six editable profile fields.
+     * Returns field key -> error message; an empty map means everything is fine.
+     */
+    public Map<String, String> validateProfile(String firstName, String lastName, String region,
+                                               String province, String city, String barangay) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        if (isBlank(firstName)) errors.put(FormUtils.FIRST_NAME, "First name is required");
+        if (isBlank(lastName)) errors.put(FormUtils.LAST_NAME, "Last name is required");
+        if (isBlank(region)) errors.put(FormUtils.REGION, "Please select your region");
+        if (isBlank(province)) errors.put(FormUtils.PROVINCE, "Province is required");
+        if (isBlank(city)) errors.put(FormUtils.CITY, "City / municipality is required");
+        if (isBlank(barangay)) errors.put(FormUtils.BARANGAY, "Barangay is required");
+        return errors;
+    }
+
+    /**
+     * Saves the six editable profile fields. Everything else on the profile is read-only.
+     * The screen should call validateProfile() first.
+     */
     public void updateProfile(String firstName, String lastName, String region,
                               String province, String city, String barangay) {
-        if (TextUtils.isEmpty(firstName) || TextUtils.isEmpty(lastName)) {
-            error.setValue("First name and last name are required.");
-            return;
-        }
-        if (TextUtils.isEmpty(region) || TextUtils.isEmpty(province)
-                || TextUtils.isEmpty(city) || TextUtils.isEmpty(barangay)) {
-            error.setValue("Region, province, city and barangay are required.");
+        if (!validateProfile(firstName, lastName, region, province, city, barangay).isEmpty()) {
+            error.setValue("Please fix the highlighted fields.");
             return;
         }
         saving.setValue(true);
@@ -76,5 +92,9 @@ public class HomeViewModel extends ViewModel {
 
     public void logout() {
         repository.logout();
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 }

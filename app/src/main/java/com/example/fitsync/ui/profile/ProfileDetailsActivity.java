@@ -18,12 +18,17 @@ import com.example.fitsync.data.model.User;
 import com.example.fitsync.ui.home.HomeViewModel;
 import com.example.fitsync.util.DateHelper;
 import com.example.fitsync.util.FormOptions;
+import com.example.fitsync.util.FormUtils;
 import com.google.android.material.textfield.TextInputLayout;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Shows the member's full profile.
  * ONLY first name, last name, region, province, city and barangay can be edited.
  * ID, email, phone, birthdate and gender are always read-only.
+ * A problem is shown in red under the field (no pop-ups).
  */
 public class ProfileDetailsActivity extends AppCompatActivity {
 
@@ -35,9 +40,11 @@ public class ProfileDetailsActivity extends AppCompatActivity {
     private AutoCompleteTextView regionInput;
 
     private TextInputLayout[] editableLayouts;
+    private final Map<String, TextInputLayout> layouts = new LinkedHashMap<>();
     private Button editButton, saveButton, cancelButton;
     private View editActions;
     private ProgressBar progressBar;
+    private TextView formError;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,6 +68,7 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         cancelButton = findViewById(R.id.cancelButton);
         editActions = findViewById(R.id.editActions);
         progressBar = findViewById(R.id.progressBar);
+        formError = findViewById(R.id.formError);
         TextView backButton = findViewById(R.id.backButton);
 
         // Read-only fields: always greyed out
@@ -71,10 +79,21 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         }
 
         // Editable fields: greyed out until the user taps "Edit"
-        editableLayouts = new TextInputLayout[]{
-                findViewById(R.id.firstNameLayout), findViewById(R.id.lastNameLayout),
-                findViewById(R.id.regionLayout), findViewById(R.id.provinceLayout),
-                findViewById(R.id.cityLayout), findViewById(R.id.barangayLayout)};
+        layouts.put(FormUtils.FIRST_NAME, findViewById(R.id.firstNameLayout));
+        layouts.put(FormUtils.LAST_NAME, findViewById(R.id.lastNameLayout));
+        layouts.put(FormUtils.REGION, findViewById(R.id.regionLayout));
+        layouts.put(FormUtils.PROVINCE, findViewById(R.id.provinceLayout));
+        layouts.put(FormUtils.CITY, findViewById(R.id.cityLayout));
+        layouts.put(FormUtils.BARANGAY, findViewById(R.id.barangayLayout));
+        editableLayouts = layouts.values().toArray(new TextInputLayout[0]);
+
+        // The red message disappears as soon as the user fixes that field
+        FormUtils.clearErrorOnChange(layouts.get(FormUtils.FIRST_NAME), firstNameInput);
+        FormUtils.clearErrorOnChange(layouts.get(FormUtils.LAST_NAME), lastNameInput);
+        FormUtils.clearErrorOnChange(layouts.get(FormUtils.REGION), regionInput);
+        FormUtils.clearErrorOnChange(layouts.get(FormUtils.PROVINCE), provinceInput);
+        FormUtils.clearErrorOnChange(layouts.get(FormUtils.CITY), cityInput);
+        FormUtils.clearErrorOnChange(layouts.get(FormUtils.BARANGAY), barangayInput);
 
         regionInput.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_dropdown_item_1line, FormOptions.REGIONS));
@@ -84,22 +103,17 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         editButton.setOnClickListener(v -> setEditing(true));
         cancelButton.setOnClickListener(v -> {
             setEditing(false);
+            clearErrors();
             User current = viewModel.getUser().getValue();
             if (current != null) fillFields(current); // throw away unsaved typing
         });
-        saveButton.setOnClickListener(v -> viewModel.updateProfile(
-                firstNameInput.getText().toString(),
-                lastNameInput.getText().toString(),
-                regionInput.getText().toString(),
-                provinceInput.getText().toString(),
-                cityInput.getText().toString(),
-                barangayInput.getText().toString()));
+        saveButton.setOnClickListener(v -> save());
 
         viewModel.getUser().observe(this, user -> {
             if (!editing) fillFields(user); // don't overwrite what the user is typing
         });
-        viewModel.getError().observe(this, message ->
-                Toast.makeText(this, message, Toast.LENGTH_LONG).show());
+        // Errors (e.g. "could not save") show in red above the buttons
+        viewModel.getError().observe(this, message -> FormUtils.showBanner(formError, message));
         viewModel.isSaving().observe(this, saving -> {
             progressBar.setVisibility(saving ? View.VISIBLE : View.GONE);
             saveButton.setEnabled(!saving);
@@ -108,6 +122,7 @@ public class ProfileDetailsActivity extends AppCompatActivity {
             if (Boolean.TRUE.equals(saved)) {
                 viewModel.consumeSaved();
                 setEditing(false);
+                FormUtils.showBanner(formError, null);
                 Toast.makeText(this, "Profile updated.", Toast.LENGTH_SHORT).show();
             }
         });
@@ -115,6 +130,29 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             viewModel.loadUser();
         }
+    }
+
+    private void save() {
+        FormUtils.showBanner(formError, null);
+        String first = firstNameInput.getText().toString();
+        String last = lastNameInput.getText().toString();
+        String region = regionInput.getText().toString();
+        String province = provinceInput.getText().toString();
+        String city = cityInput.getText().toString();
+        String barangay = barangayInput.getText().toString();
+
+        Map<String, String> errors = viewModel.validateProfile(first, last, region, province, city, barangay);
+        for (Map.Entry<String, TextInputLayout> entry : layouts.entrySet()) {
+            FormUtils.setError(entry.getValue(), errors.get(entry.getKey())); // null = no error
+        }
+        if (errors.isEmpty()) {
+            viewModel.updateProfile(first, last, region, province, city, barangay);
+        }
+    }
+
+    private void clearErrors() {
+        for (TextInputLayout layout : editableLayouts) layout.setError(null);
+        FormUtils.showBanner(formError, null);
     }
 
     private void setEditing(boolean on) {

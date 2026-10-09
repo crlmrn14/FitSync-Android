@@ -1,6 +1,7 @@
 package com.example.fitsync.data;
 
 import com.example.fitsync.data.model.User;
+import com.example.fitsync.util.OtpGate;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.CollectionReference;
@@ -28,7 +29,8 @@ public class AuthRepository {
             FirebaseFirestore.getInstance().collection("users");
 
     public boolean isLoggedIn() {
-        return auth.getCurrentUser() != null;
+        // A saved session only counts once the emailed code was accepted on this phone (see OtpGate)
+        return auth.getCurrentUser() != null && OtpGate.isVerified();
     }
 
     /**
@@ -69,7 +71,10 @@ public class AuthRepository {
         profile.put("createdAt", System.currentTimeMillis());
 
         usersRef.document(uid).set(profile)
-                .addOnSuccessListener(unused -> callback.onSuccess())
+                .addOnSuccessListener(unused -> {
+                    OtpGate.markVerified(); // the email was already verified with a code on step 1
+                    callback.onSuccess();
+                })
                 .addOnFailureListener(e -> {
                     firebaseUser.delete(); // don't leave an account without a profile
                     callback.onError("Could not save profile: " + e.getMessage());
@@ -78,12 +83,16 @@ public class AuthRepository {
 
     public void login(String email, String password, ResultCallback callback) {
         auth.signInWithEmailAndPassword(email, password)
-                .addOnSuccessListener(result -> callback.onSuccess())
+                .addOnSuccessListener(result -> {
+                    OtpGate.clear(); // password is correct, but the emailed code is still pending
+                    callback.onSuccess();
+                })
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
     }
 
     public void logout() {
         auth.signOut();
+        OtpGate.clear();
     }
 
     public void loadCurrentUser(UserCallback callback) {

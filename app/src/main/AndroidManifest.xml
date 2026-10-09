@@ -16,31 +16,44 @@
         android:theme="@style/Theme.FitSync"
         tools:targetApi="31">
 
-        <!-- Landing (Create account / Log in) is the first screen the user sees -->
+        <!-- Landing screen -->
         <activity
             android:name=".ui.auth.LandingActivity"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.FitSync.Bright">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
 
-        <activity android:name=".ui.auth.LoginActivity" android:exported="false" />
+        <!-- Login screen -->
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="false"
+            android:theme="@style/Theme.FitSync.Bright"
+            android:windowSoftInputMode="adjustResize" />
 
-        <!-- Registration: step 1 (email + password), step 2 ("More about you") -->
+        <!-- Registration: step 1 -->
         <activity
             android:name=".ui.auth.RegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Registration: step 2 -->
         <activity
             android:name=".ui.auth.RegisterDetailsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Main screen with the bottom bar (Home, Schedule a visit, Profile) -->
-        <activity android:name=".ui.home.MemberMainActivity" android:exported="false" />
+        <!-- Main screen with bottom navigation -->
+        <activity
+            android:name=".ui.home.MemberMainActivity"
+            android:exported="false" />
 
+        <!-- Profile details -->
         <activity
             android:name=".ui.profile.ProfileDetailsActivity"
             android:exported="false"
@@ -49,3 +62,4 @@
     </application>
 
 </manifest>
+

@@ -204,6 +204,15 @@
                     android:inputType="textCapWords" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Errors (e.g. save failed) show here instead of a pop-up -->
+            <TextView
+                android:id="@+id/formError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:textColor="#D32F2F"
+                android:visibility="gone" />
+
             <!-- Shown when not editing -->
             <Button
                 android:id="@+id/editButton"
