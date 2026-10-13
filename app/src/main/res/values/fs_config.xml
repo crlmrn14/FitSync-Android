@@ -1,0 +1,3 @@
+<resources>
+    <string name="admin_base_url">https://CHANGE-ME/fitsync-admin</string>
+</resources>

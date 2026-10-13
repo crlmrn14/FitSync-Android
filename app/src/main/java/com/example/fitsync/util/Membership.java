@@ -1,6 +1,7 @@
 package com.example.fitsync.util;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -85,6 +86,26 @@ public final class Membership {
     public static boolean isRequestPending(String membershipRequestStatus) {
         return membershipRequestStatus != null
                 && membershipRequestStatus.trim().toLowerCase(Locale.ROOT).startsWith("pending");
+    }
+
+    /**
+     * Estimates the new expiry date for a pending purchase. The base date is the later of the
+     * current expiry and today in the gym timezone, then the plan duration is added.
+     */
+    public static String estimateNewExpiry(String currentExp, int days) {
+        String today = todayInGymTimezone();
+        String exp = currentExp == null ? "" : currentExp.trim();
+        String base = DATE.matcher(exp).matches() && exp.compareTo(today) > 0 ? exp : today;
+        try {
+            SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            format.setTimeZone(TimeZone.getTimeZone(GYM_TIMEZONE));
+            Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone(GYM_TIMEZONE), Locale.US);
+            calendar.setTime(format.parse(base));
+            calendar.add(Calendar.DAY_OF_MONTH, Math.max(days, 0));
+            return format.format(calendar.getTime());
+        } catch (java.text.ParseException e) {
+            return today;
+        }
     }
 
     private static String todayInGymTimezone() {

@@ -76,9 +76,21 @@
             android:name=".ui.gym.GymDetailsActivity"
             android:exported="false" />
 
-        <!-- Membership selection (placeholder; no payment yet) -->
+        <!-- Membership purchase flow -->
         <activity
             android:name=".ui.membership.MembershipPurchaseActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.membership.MembershipConfirmActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.membership.MockPaymentActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.membership.MembershipResultActivity"
             android:exported="false" />
 
     </application>

@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
@@ -19,9 +18,8 @@ import com.google.android.material.button.MaterialButton;
 import java.util.List;
 
 /**
- * PLACEHOLDER membership selection screen. Both the Home carousel / status card and the Gym Details
- * screen open this same screen. It lists the live plans and lets the member pick one;
- * payment processing is NOT implemented yet (Continue only explains that).
+ * Membership selection screen. Both the Home carousel / status card and the Gym Details screen open
+ * this same screen. It lists the live plans and passes only the chosen plan id to confirmation.
  */
 public class MembershipPurchaseActivity extends AppCompatActivity {
 
@@ -65,8 +63,11 @@ public class MembershipPurchaseActivity extends AppCompatActivity {
                 : getIntent().getStringExtra(EXTRA_PLAN_ID);
 
         findViewById(R.id.backButton).setOnClickListener(v -> finish());
-        holder.continueButton.setOnClickListener(v ->
-                Toast.makeText(this, R.string.buy_coming_soon, Toast.LENGTH_LONG).show());
+        holder.continueButton.setOnClickListener(v -> {
+            if (selectedPlanId != null) {
+                startActivity(MembershipConfirmActivity.intent(this, selectedPlanId));
+            }
+        });
 
         viewModel = new ViewModelProvider(this).get(PlansViewModel.class);
         holder.retryButton.setOnClickListener(v -> viewModel.retry());

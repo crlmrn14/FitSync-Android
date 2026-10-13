@@ -36,7 +36,6 @@
     <string name="buy_selected">Selected: %1$s · %2$s</string>
     <string name="buy_none_selected">Select a plan above</string>
     <string name="buy_continue">Continue</string>
-    <string name="buy_coming_soon">Payment isn\'t available in the app yet. Please pay at the front desk for now.</string>
     <string name="buy_tap_to_select">TAP TO SELECT</string>
     <string name="buy_is_selected">SELECTED</string>
 
