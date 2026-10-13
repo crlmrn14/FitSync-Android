@@ -52,6 +52,11 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_profile_details);
         viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
 
+        findViewById(R.id.notificationButton).setOnClickListener(v -> {
+            // TODO: open the notifications screen later
+            android.widget.Toast.makeText(this, "Notifications coming soon", android.widget.Toast.LENGTH_SHORT).show();
+        });
+
         memberIdInput = findViewById(R.id.memberIdInput);
         firstNameInput = findViewById(R.id.firstNameInput);
         lastNameInput = findViewById(R.id.lastNameInput);

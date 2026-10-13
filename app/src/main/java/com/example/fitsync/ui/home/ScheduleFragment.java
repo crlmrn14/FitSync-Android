@@ -1,6 +1,5 @@
 package com.example.fitsync.ui.home;
 
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -8,6 +7,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -100,19 +100,25 @@ public class ScheduleFragment extends Fragment {
         String date = viewModel.getSelectedDate().getValue();
         String time = viewModel.getSelectedTime().getValue();
         boolean saving = Boolean.TRUE.equals(viewModel.isSaving().getValue());
+        int muted  = ContextCompat.getColor(requireContext(), R.color.fs_muted);
+        int yellow = ContextCompat.getColor(requireContext(), R.color.fs_yellow);
+        int red    = ContextCompat.getColor(requireContext(), R.color.fs_red);
+        int text   = ContextCompat.getColor(requireContext(), R.color.fs_text);
 
         selectDateButton.setText(date == null ? "Select date" : VisitTime.readableDate(date));
+        selectDateButton.setTextColor(date == null ? muted : yellow);
         selectTimeButton.setText(time == null ? "Select time" : VisitTime.readableTime(time));
+        selectTimeButton.setTextColor(time == null ? muted : yellow);
 
         String error = viewModel.validateSelection();
         if (date == null || time == null) {
-            reviewText.setTextColor(Color.GRAY);
+            reviewText.setTextColor(muted);
             reviewText.setText("Select a date and a time to review your visit.");
         } else if (error != null) {
-            reviewText.setTextColor(Color.RED);
+            reviewText.setTextColor(red);
             reviewText.setText(error);
         } else {
-            reviewText.setTextColor(Color.BLACK);
+            reviewText.setTextColor(text);
             reviewText.setText("Date  " + VisitTime.readableDate(date)
                     + "\nTime  " + VisitTime.readableTime(time));
         }

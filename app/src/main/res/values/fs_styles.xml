@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shapes -->
+    <style name="ShapeAppearance.Fs" parent="">
+        <item name="cornerSize">0dp</item>
+    </style>
+    <style name="ShapeAppearanceOverlay.Fs" parent="">
+        <item name="cornerSize">0dp</item>
+    </style>
+
+    <style name="ThemeOverlay.Fs.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/fs_surface</item>
+        <item name="colorPrimary">@color/fs_yellow</item>
+        <item name="colorOnSurface">@color/fs_text</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Fs</item>
+    </style>
+
+    <!-- Text -->
+    <style name="TextAppearance.Fs.Nav" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/chivomono_regular</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:letterSpacing">0.2</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+    <style name="TextAppearance.Fs.Hint" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/chivomono_regular</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.1</item>
+    </style>
+    <style name="Fs.Label" parent="">
+        <item name="android:fontFamily">@font/chivomono_regular</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.18</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/fs_muted</item>
+    </style>
+    <style name="Fs.Display" parent="">
+        <item name="android:fontFamily">@font/bigshoulders_black</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/fs_text</item>
+    </style>
+    <style name="Fs.Num" parent="">
+        <item name="android:background">@color/fs_yellow</item>
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/fs_ink</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+    <style name="Fs.Stamp" parent="">
+        <item name="android:background">@drawable/bg_stamp</item>
+        <item name="android:fontFamily">@font/chivomono_regular</item>
+        <item name="android:letterSpacing">0.2</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="android:paddingVertical">3dp</item>
+        <item name="android:rotation">-2</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/fs_yellow</item>
+        <item name="android:textSize">10sp</item>
+    </style>
+
+    <!-- Buttons -->
+    <style name="Fs.Button.Primary" parent="Widget.Material3.Button">
+        <item name="android:fontFamily">@font/bigshoulders_black</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:letterSpacing">0.077</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/fs_btn_text</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="backgroundTint">@color/fs_btn_bg</item>
+        <item name="cornerRadius">0dp</item>
+        <item name="rippleColor">@color/fs_ink</item>
+    </style>
+    <style name="Fs.Button.Ghost" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:fontFamily">@font/bigshoulders_black</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:letterSpacing">0.077</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/fs_text</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">0dp</item>
+        <item name="strokeColor">@color/fs_text</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="rippleColor">@color/fs_yellow</item>
+    </style>
+    <style name="Fs.Button.GhostYellow" parent="Fs.Button.Ghost">
+        <item name="android:textColor">@color/fs_yellow</item>
+        <item name="strokeColor">@color/fs_yellow</item>
+    </style>
+    <style name="Fs.Button.GhostRed" parent="Fs.Button.Ghost">
+        <item name="android:textColor">@color/fs_red</item>
+        <item name="strokeColor">@color/fs_red</item>
+        <item name="rippleColor">@color/fs_red</item>
+    </style>
+    <style name="Fs.Button.TextRed" parent="Widget.Material3.Button.TextButton">
+        <item name="android:fontFamily">@font/bigshoulders_black</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:letterSpacing">0.09</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/fs_red</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="rippleColor">@color/fs_red</item>
+    </style>
+    <!-- Date / time rows on the Book screen -->
+    <style name="Fs.Button.Select" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:fontFamily">@font/bigshoulders_black</item>
+        <item name="android:textSize">34sp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/fs_yellow</item>
+        <item name="android:gravity">end|center_vertical</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">96dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="backgroundTint">@color/fs_surface</item>
+        <item name="cornerRadius">0dp</item>
+        <item name="strokeColor">@color/fs_line</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="rippleColor">@color/fs_yellow</item>
+    </style>
+
+    <!-- Text fields -->
+    <style name="Fs.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/fs_stroke</item>
+        <item name="boxStrokeWidth">1.5dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
+        <item name="boxStrokeErrorColor">@color/fs_red</item>
+        <item name="boxBackgroundColor">@color/fs_surface</item>
+        <item name="errorTextColor">@color/fs_red</item>
+        <item name="hintTextColor">@color/fs_yellow</item>
+        <item name="hintTextAppearance">@style/TextAppearance.Fs.Hint</item>
+        <item name="android:textColorHint">@color/fs_muted</item>
+        <item name="placeholderTextColor">@color/fs_muted</item>
+        <item name="endIconTint">@color/fs_yellow</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Fs</item>
+    </style>
+    <style name="Fs.TextInputLayout.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxStrokeColor">@color/fs_stroke</item>
+        <item name="boxStrokeWidth">1.5dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
+        <item name="boxStrokeErrorColor">@color/fs_red</item>
+        <item name="boxBackgroundColor">@color/fs_surface</item>
+        <item name="errorTextColor">@color/fs_red</item>
+        <item name="hintTextColor">@color/fs_yellow</item>
+        <item name="hintTextAppearance">@style/TextAppearance.Fs.Hint</item>
+        <item name="android:textColorHint">@color/fs_muted</item>
+        <item name="placeholderTextColor">@color/fs_muted</item>
+        <item name="endIconTint">@color/fs_yellow</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Fs</item>
+    </style>
+    <style name="Fs.EditText" parent="Widget.Material3.TextInputEditText.OutlinedBox">
+        <item name="android:fontFamily">@font/chivomono_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/fs_input_text</item>
+        <item name="android:textColorHint">@color/fs_muted</item>
+    </style>
+    <style name="Fs.EditText.Dropdown" parent="Widget.Material3.AutoCompleteTextView.OutlinedBox">
+        <item name="android:fontFamily">@font/chivomono_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/fs_input_text</item>
+        <item name="android:textColorHint">@color/fs_muted</item>
+    </style>
+
+    <!-- Profile details: editable fields get a yellow border while editing, read-only text stays readable -->
+    <style name="Fs.TextInputLayout.Profile" parent="Fs.TextInputLayout">
+        <item name="boxStrokeColor">@color/fs_stroke_edit</item>
+    </style>
+    <style name="Fs.TextInputLayout.Dropdown.Profile" parent="Fs.TextInputLayout.Dropdown">
+        <item name="boxStrokeColor">@color/fs_stroke_edit</item>
+    </style>
+    <style name="Fs.EditText.Profile" parent="Fs.EditText">
+        <item name="android:textColor">@color/fs_text</item>
+    </style>
+    <style name="Fs.EditText.Dropdown.Profile" parent="Fs.EditText.Dropdown">
+        <item name="android:textColor">@color/fs_text</item>
+    </style>
+
+    <!-- Bottom bar -->
+    <style name="Fs.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@android:color/transparent</item>
+    </style>
+    <style name="Fs.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@drawable/bg_nav_bar</item>
+        <item name="android:minHeight">68dp</item>
+        <item name="elevation">0dp</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemIconTint">@color/fs_nav_item</item>
+        <item name="itemTextColor">@color/fs_nav_item</item>
+        <item name="itemBackground">@drawable/bg_nav_item</item>
+        <item name="itemActiveIndicatorStyle">@style/Fs.NavIndicator</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.Fs.Nav</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.Fs.Nav</item>
+        <item name="itemPaddingTop">10dp</item>
+        <item name="itemPaddingBottom">10dp</item>
+    </style>
+</resources>

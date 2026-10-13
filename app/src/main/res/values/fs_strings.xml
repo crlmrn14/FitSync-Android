@@ -1,0 +1,88 @@
+<resources>
+    <!-- Bottom bar -->
+    <string name="fs_nav_home">HOME</string>
+    <string name="fs_nav_book">BOOK</string>
+    <string name="fs_nav_pass">PASS</string>
+
+    <!-- Header -->
+    <string name="fs_open">OPEN</string>
+
+    <!-- Register (label strings are already uppercase so the red * span survives) -->
+    <string name="reg_back">&lt; BACK</string>
+    <string name="reg_step1_a">Join the</string>
+    <string name="reg_step1_b">Floor</string>
+    <string name="reg_step2_a">About</string>
+    <string name="reg_step2_b">You</string>
+    <string name="reg_step1_sticker">Step 1 of 2</string>
+    <string name="reg_step2_sticker">Step 2 of 2</string>
+    <string name="reg_track_account">Account</string>
+    <string name="reg_track_you">You</string>
+    <string name="reg_email">EMAIL ADDRESS *</string>
+    <string name="reg_password">PASSWORD *</string>
+    <string name="reg_confirm_password">CONFIRM PASSWORD *</string>
+    <string name="reg_first">FIRST NAME *</string>
+    <string name="reg_last">LAST NAME *</string>
+    <string name="reg_email_locked">EMAIL ADDRESS</string>
+    <string name="reg_phone">MOBILE NUMBER *</string>
+    <string name="reg_birthdate">BIRTHDATE *</string>
+    <string name="reg_gender">GENDER *</string>
+    <string name="reg_address">Address</string>
+    <string name="reg_region">REGION *</string>
+    <string name="reg_province">PROVINCE *</string>
+    <string name="reg_city">CITY / MUNICIPALITY *</string>
+    <string name="reg_barangay">BARANGAY *</string>
+    <string name="reg_next">Next</string>
+    <string name="reg_create">Create account</string>
+    <string name="reg_have_account">Already a member?</string>
+    <string name="reg_login">Log in</string>
+
+    <!-- Home -->
+    <string name="home_no_visit">No visit yet. Book one</string>
+    <string name="home_log">Visit log</string>
+    <string name="home_no_history">No previous visits</string>
+    <string name="home_cancel_visit">Cancel this visit</string>
+
+    <!-- Book -->
+    <string name="book_title_a">Book a</string>
+    <string name="book_title_b">Visit</string>
+    <string name="book_date">Date</string>
+    <string name="book_time">Time</string>
+    <string name="book_review">Review</string>
+    <string name="book_confirm">Confirm visit</string>
+
+    <!-- Pass -->
+    <string name="pass_title">Member pass</string>
+    <string name="pass_email">Email</string>
+    <string name="pass_mobile">Mobile</string>
+    <string name="pass_city">Home city</string>
+    <string name="pass_details">Profile details</string>
+    <string name="pass_logout">Log out</string>
+
+    <!-- Profile details -->
+    <string name="pd_back">&lt; BACK TO PASS</string>
+    <string name="pd_title_a">Profile</string>
+    <string name="pd_title_b">Details</string>
+    <string name="pd_id">ID</string>
+    <string name="pd_first">FIRST NAME</string>
+    <string name="pd_last">LAST NAME</string>
+    <string name="pd_email">EMAIL</string>
+    <string name="pd_phone">MOBILE</string>
+    <string name="pd_birthdate">BIRTHDATE</string>
+    <string name="pd_gender">GENDER</string>
+    <string name="pd_region">REGION</string>
+    <string name="pd_province">PROVINCE</string>
+    <string name="pd_city">CITY</string>
+    <string name="pd_barangay">BARANGAY</string>
+    <string name="pd_edit">Edit</string>
+    <string name="pd_cancel">Cancel</string>
+    <string name="pd_save">Save</string>
+
+    <!-- Visit ticket -->
+    <string name="ticket_cancel">Cancel visit</string>
+
+    <!-- Logout dialog -->
+    <string name="logout_title">LOGOUT CONFIRMATION</string>
+    <string name="logout_message">Are you sure you want to logout?</string>
+    <string name="logout_cancel">CANCEL</string>
+    <string name="logout_continue">CONTINUE</string>
+</resources>

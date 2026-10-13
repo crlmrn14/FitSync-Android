@@ -25,12 +25,12 @@ import java.util.Map;
 /** Registration step 1 of 2: email + password. "Next" opens the "More about you" page. */
 public class RegisterActivity extends AppCompatActivity {
 
-    private static final int GREEN = Color.parseColor("#2E7D32");
-    private static final int GREY = Color.parseColor("#757575");
+    private static final int GREEN = Color.parseColor("#FFD60A");
+    private static final int GREY = Color.parseColor("#9A9CA6");
 
     private AuthViewModel viewModel;
-    private EditText emailInput, passwordInput;
-    private TextInputLayout emailLayout, passwordLayout;
+    private EditText emailInput, passwordInput, confirmPasswordInput;
+    private TextInputLayout emailLayout, passwordLayout, confirmPasswordLayout;
     private TextView passwordRules;
 
     @Override
@@ -41,15 +41,20 @@ public class RegisterActivity extends AppCompatActivity {
 
         emailInput = findViewById(R.id.emailInput);
         passwordInput = findViewById(R.id.passwordInput);
+        confirmPasswordInput = findViewById(R.id.confirmPasswordInput);
         emailLayout = findViewById(R.id.emailLayout);
         passwordLayout = findViewById(R.id.passwordLayout);
+        confirmPasswordLayout = findViewById(R.id.confirmPasswordLayout);
         passwordRules = findViewById(R.id.passwordRules);
         Button nextButton = findViewById(R.id.nextButton);
         TextView loginLink = findViewById(R.id.loginLink);
+        TextView backButton = findViewById(R.id.backButton);
+        backButton.setOnClickListener(v -> finish());
 
         FormUtils.colorAsterisks(findViewById(android.R.id.content)); // red * on required labels
         FormUtils.clearErrorOnChange(emailLayout, emailInput);
         FormUtils.clearErrorOnChange(passwordLayout, passwordInput);
+        FormUtils.clearErrorOnChange(confirmPasswordLayout, confirmPasswordInput);
 
         // Live checklist: updates (and turns green) while the user types the password
         showPasswordRules("");
@@ -64,10 +69,12 @@ public class RegisterActivity extends AppCompatActivity {
         nextButton.setOnClickListener(v -> {
             String email = emailInput.getText().toString();
             String password = passwordInput.getText().toString();
+            String confirmPassword = confirmPasswordInput.getText().toString();
 
-            Map<String, String> errors = viewModel.validateCredentials(email, password);
+            Map<String, String> errors = viewModel.validateCredentials(email, password, confirmPassword);
             FormUtils.setError(emailLayout, errors.get(FormUtils.EMAIL));       // null = no error
             FormUtils.setError(passwordLayout, errors.get(FormUtils.PASSWORD));
+            FormUtils.setError(confirmPasswordLayout, errors.get(FormUtils.CONFIRM_PASSWORD));
 
             if (errors.isEmpty()) {
                 Intent intent = new Intent(this, RegisterDetailsActivity.class);

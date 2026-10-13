@@ -37,19 +37,15 @@ public class AuthViewModel extends ViewModel {
     private final MutableLiveData<String> error = new MutableLiveData<>();
     private final MutableLiveData<Map<String, String>> loginErrors = new MutableLiveData<>();
     private final MutableLiveData<Boolean> success = new MutableLiveData<>();
-    private final MutableLiveData<Boolean> otpSent = new MutableLiveData<>();
 
     public LiveData<Boolean> isLoading() { return loading; }
     public LiveData<String> getError() { return error; }
     public LiveData<Map<String, String>> getLoginErrors() { return loginErrors; }
     public LiveData<Boolean> isSuccess() { return success; }
-    /** true after a 6-digit code was emailed. */
-    public LiveData<Boolean> isOtpSent() { return otpSent; }
 
-    /** Call after reacting to success / otpSent, so a screen rotation does not react twice. */
+    /** Call after reacting to success, so a screen rotation does not react twice. */
     public void resetResult() {
         success.setValue(null);
-        otpSent.setValue(null);
     }
 
     public void logout() {
@@ -129,6 +125,10 @@ public class AuthViewModel extends ViewModel {
 
     /** Registration step 1: email + password (password must follow PasswordValidator's rules). */
     public Map<String, String> validateCredentials(String email, String password) {
+        return validateCredentials(email, password, password);
+    }
+
+    public Map<String, String> validateCredentials(String email, String password, String confirmPassword) {
         Map<String, String> errors = new LinkedHashMap<>();
         if (TextUtils.isEmpty(email) || email.trim().isEmpty()) {
             errors.put(FormUtils.EMAIL, "Email address is required");
@@ -138,6 +138,11 @@ public class AuthViewModel extends ViewModel {
         String passwordProblem = PasswordValidator.firstProblem(password, email);
         if (passwordProblem != null) {
             errors.put(FormUtils.PASSWORD, passwordProblem);
+        }
+        if (TextUtils.isEmpty(confirmPassword)) {
+            errors.put(FormUtils.CONFIRM_PASSWORD, "Confirm password is required");
+        } else if (!password.equals(confirmPassword)) {
+            errors.put(FormUtils.CONFIRM_PASSWORD, "Passwords do not match");
         }
         return errors;
     }
@@ -198,24 +203,6 @@ public class AuthViewModel extends ViewModel {
 
         loading.setValue(true);
         repository.register(email.trim(), password, details, callback());
-    }
-
-
-    private AuthRepository.ResultCallback otpCallback(boolean signOutOnError) {
-        return new AuthRepository.ResultCallback() {
-            @Override
-            public void onSuccess() {
-                loading.setValue(false);
-                otpSent.setValue(true);
-            }
-
-            @Override
-            public void onError(String message) {
-                loading.setValue(false);
-                if (signOutOnError) repository.logout();
-                error.setValue(message);
-            }
-        };
     }
 
     private boolean isBlank(String value) {

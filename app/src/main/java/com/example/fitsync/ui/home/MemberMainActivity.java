@@ -1,6 +1,9 @@
 package com.example.fitsync.ui.home;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageButton;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -8,6 +11,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.fitsync.R;
+import com.example.fitsync.ui.attendance.AttendanceActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 /**
@@ -28,6 +32,19 @@ public class MemberMainActivity extends AppCompatActivity {
         VisitViewModel visitViewModel = new ViewModelProvider(this).get(VisitViewModel.class);
         bottomNav = findViewById(R.id.bottomNav);
 
+        ImageButton notificationButton = findViewById(R.id.notificationButton);
+        View notificationBadge = findViewById(R.id.notificationBadge);
+        notificationButton.setOnClickListener(v -> {
+            // TODO: open the notifications screen later
+            Toast.makeText(this, "Notifications coming soon", Toast.LENGTH_SHORT).show();
+        });
+        // When you have unread items later:  notificationBadge.setVisibility(View.VISIBLE);
+
+        // Round scan button -> Attendance screen (Scanner / My QR). Shown on the Home tab only.
+        View scanButton = findViewById(R.id.scanButton);
+        scanButton.setOnClickListener(v ->
+                startActivity(new Intent(this, AttendanceActivity.class)));
+
         viewModel.getError().observe(this, message ->
                 Toast.makeText(this, message, Toast.LENGTH_LONG).show());
 
@@ -41,6 +58,8 @@ public class MemberMainActivity extends AppCompatActivity {
 
         bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
+            scanButton.setVisibility(
+                    id == R.id.nav_schedule || id == R.id.nav_profile ? View.GONE : View.VISIBLE);
             Fragment fragment;
             if (id == R.id.nav_schedule) {
                 fragment = new ScheduleFragment();
@@ -54,6 +73,10 @@ public class MemberMainActivity extends AppCompatActivity {
                     .commit();
             return true;
         });
+        // After rotation Android restores the current fragment without calling the listener above
+        Fragment current = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
+        scanButton.setVisibility(
+                current == null || current instanceof HomeFragment ? View.VISIBLE : View.GONE);
 
         // Only on first creation (after rotation Android restores the fragment and the data)
         if (savedInstanceState == null) {

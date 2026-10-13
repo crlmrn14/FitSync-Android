@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scanner / My QR switch: selected = yellow, otherwise dark with an outline -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/fs_yellow" />
+            <stroke android:width="1.5dp" android:color="@color/fs_yellow" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/fs_surface" />
+            <stroke android:width="1.5dp" android:color="@color/fs_line" />
+        </shape>
+    </item>
+</selector>

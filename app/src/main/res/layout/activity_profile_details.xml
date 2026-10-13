@@ -1,18 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Profile details. Editable: first name, last name, region, province, city, barangay.
-     Everything else is read-only (the Java code greys those fields out). -->
+     Everything else is read-only (the Java code disables those fields). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/fs_bg"
+    android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/backButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:padding="16dp"
-        android:text="&lt; Back"
-        android:textSize="16sp" />
+    <include layout="@layout/view_header" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -22,204 +19,291 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:orientation="vertical"
-            android:paddingStart="24dp"
-            android:paddingTop="0dp"
-            android:paddingEnd="24dp"
-            android:paddingBottom="24dp">
+            android:padding="22dp">
 
             <TextView
+                android:id="@+id/backButton"
+                style="@style/Fs.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:text="Profile details"
-                android:textSize="28sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:letterSpacing="0.25"
+                android:paddingVertical="8dp"
+                android:text="@string/pd_back"
+                android:textSize="12sp" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/memberIdLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            <TextView
+                style="@style/Fs.Display"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/pd_title_a"
+                android:textSize="60dp" />
+
+            <TextView
+                style="@style/Fs.Display"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="-6dp"
+                android:text="@string/pd_title_b"
+                android:textColor="@color/fs_yellow"
+                android:textSize="60dp" />
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="ID">
+                android:layout_marginTop="18dp"
+                android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/memberIdLayout"
+                    style="@style/Fs.TextInputLayout.Profile"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    
+                    android:hint="@string/pd_id">
+
+                    <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/memberIdInput"
+                    style="@style/Fs.EditText.Profile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
-            </com.google.android.material.textfield.TextInputLayout>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/firstNameLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="First name">
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/firstNameLayout"
+                    style="@style/Fs.TextInputLayout.Profile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:hint="@string/pd_first">
+
+                    <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/firstNameInput"
+                    style="@style/Fs.EditText.Profile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textPersonName|textCapWords" />
-            </com.google.android.material.textfield.TextInputLayout>
+                </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/lastNameLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="Last name">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/lastNameLayout"
+                    style="@style/Fs.TextInputLayout.Profile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:hint="@string/pd_last">
 
-                <com.google.android.material.textfield.TextInputEditText
+                    <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/lastNameInput"
+                    style="@style/Fs.EditText.Profile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textPersonName|textCapWords" />
-            </com.google.android.material.textfield.TextInputLayout>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/emailLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="Email address">
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/emailLayout"
+                    style="@style/Fs.TextInputLayout.Profile"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    
+                    android:hint="@string/pd_email">
+
+                    <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/emailInput"
+                    style="@style/Fs.EditText.Profile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
-            </com.google.android.material.textfield.TextInputLayout>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/phoneLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="Mobile number">
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/phoneLayout"
+                    style="@style/Fs.TextInputLayout.Profile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:hint="@string/pd_phone">
+
+                    <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/phoneInput"
+                    style="@style/Fs.EditText.Profile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
-            </com.google.android.material.textfield.TextInputLayout>
+                </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/birthdateLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="Birthdate">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/birthdateLayout"
+                    style="@style/Fs.TextInputLayout.Profile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:hint="@string/pd_birthdate">
 
-                <com.google.android.material.textfield.TextInputEditText
+                    <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/birthdateInput"
+                    style="@style/Fs.EditText.Profile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
-            </com.google.android.material.textfield.TextInputLayout>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/genderLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="Gender">
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/genderLayout"
+                    style="@style/Fs.TextInputLayout.Profile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:hint="@string/pd_gender">
+
+                    <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/genderInput"
+                    style="@style/Fs.EditText.Profile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
-            </com.google.android.material.textfield.TextInputLayout>
+                </com.google.android.material.textfield.TextInputLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="Address"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/regionLayout"
+                    style="@style/Fs.TextInputLayout.Dropdown.Profile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:hint="@string/pd_region">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/regionLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="Region">
-
-                <AutoCompleteTextView
+                    <AutoCompleteTextView
                     android:id="@+id/regionInput"
+                    style="@style/Fs.EditText.Dropdown.Profile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="none" />
-            </com.google.android.material.textfield.TextInputLayout>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/provinceLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="Province">
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/provinceLayout"
+                    style="@style/Fs.TextInputLayout.Profile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:hint="@string/pd_province">
+
+                    <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/provinceInput"
+                    style="@style/Fs.EditText.Profile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textCapWords" />
-            </com.google.android.material.textfield.TextInputLayout>
+                </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/cityLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="City / Municipality">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/cityLayout"
+                    style="@style/Fs.TextInputLayout.Profile"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:hint="@string/pd_city">
 
-                <com.google.android.material.textfield.TextInputEditText
+                    <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/cityInput"
+                    style="@style/Fs.EditText.Profile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textCapWords" />
-            </com.google.android.material.textfield.TextInputLayout>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/barangayLayout"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="Barangay">
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/barangayLayout"
+                    style="@style/Fs.TextInputLayout.Profile"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    
+                    android:hint="@string/pd_barangay">
+
+                    <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/barangayInput"
+                    style="@style/Fs.EditText.Profile"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textCapWords" />
-            </com.google.android.material.textfield.TextInputLayout>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
 
-            <!-- Errors (e.g. save failed) show here instead of a pop-up -->
+            <!-- Errors (e.g. save failed) show here -->
             <TextView
                 android:id="@+id/formError"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:textColor="#D32F2F"
+                android:fontFamily="@font/chivomono_regular"
+                android:textColor="@color/fs_red"
+                android:textSize="12sp"
                 android:visibility="gone" />
 
-            <!-- Shown when not editing -->
-            <Button
-                android:id="@+id/editButton"
+            <Space
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <!-- Shown when not editing -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/editButton"
+                style="@style/Fs.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
                 android:layout_marginTop="24dp"
-                android:text="Edit" />
+                android:text="@string/pd_edit" />
 
             <!-- Shown while editing -->
             <LinearLayout
@@ -230,30 +314,33 @@
                 android:orientation="horizontal"
                 android:visibility="gone">
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/cancelButton"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Fs.Button.Ghost"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
+                    android:layout_height="54dp"
+                    android:layout_marginEnd="5dp"
                     android:layout_weight="1"
-                    android:text="Cancel" />
+                    android:text="@string/pd_cancel" />
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/saveButton"
+                    style="@style/Fs.Button.Primary"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
+                    android:layout_height="54dp"
+                    android:layout_marginStart="5dp"
                     android:layout_weight="1"
-                    android:text="Save" />
+                    android:text="@string/pd_save" />
             </LinearLayout>
 
             <ProgressBar
                 android:id="@+id/progressBar"
+                style="?android:attr/progressBarStyleSmall"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="8dp"
+                android:indeterminateTint="@color/fs_yellow"
                 android:visibility="gone" />
         </LinearLayout>
     </ScrollView>

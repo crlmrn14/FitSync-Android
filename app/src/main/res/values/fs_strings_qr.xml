@@ -1,0 +1,16 @@
+<resources>
+    <string name="qr_section_title">Attendance QR</string>
+    <string name="qr_image_desc">Your member QR code</string>
+    <string name="qr_status_active">Active</string>
+    <string name="qr_active_line">%1$s · until %2$s</string>
+    <string name="qr_caption">Show this QR at the front desk to check in or out.</string>
+
+    <string name="qr_none_title">No active membership</string>
+    <string name="qr_none_body">Your account doesn\'t have a membership plan yet. Get one at the front desk to unlock your attendance QR.</string>
+    <string name="qr_expired_title">Membership expired</string>
+    <string name="qr_expired_body">Your membership expired on %1$s. Renew at the front desk to use your QR again.</string>
+    <string name="qr_inactive_title">Account inactive</string>
+    <string name="qr_inactive_body">Your account is inactive, so attendance is paused. Please contact the front desk.</string>
+    <string name="qr_error_title">QR unavailable</string>
+    <string name="qr_error_body">We couldn\'t create your QR code. Reopen this tab, or ask the front desk to check your member ID.</string>
+</resources>

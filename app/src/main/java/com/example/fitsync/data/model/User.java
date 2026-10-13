@@ -23,6 +23,11 @@ public class User {
     private String barangay;
     private String role;
     private String accountStatus;
+    private String membershipType;   // plan name set by the admin website, e.g. "Monthly"
+    private String membershipExp;    // "yyyy-MM-dd", set by the admin website
+    // Optional, only present while a purchase waits for payment verification (see Membership.isRequestPending)
+    private String membershipRequestStatus;   // e.g. "pending"
+    private String membershipRequestPlan;     // plan name requested, e.g. "1 Month"
     private long createdAt;       // milliseconds, used for "Joined October, 2026"
 
     public User() { }
@@ -65,6 +70,18 @@ public class User {
 
     public String getAccountStatus() { return accountStatus; }
     public void setAccountStatus(String accountStatus) { this.accountStatus = accountStatus; }
+
+    public String getMembershipType() { return membershipType; }
+    public void setMembershipType(String membershipType) { this.membershipType = membershipType; }
+
+    public String getMembershipExp() { return membershipExp; }
+    public void setMembershipExp(String membershipExp) { this.membershipExp = membershipExp; }
+
+    public String getMembershipRequestStatus() { return membershipRequestStatus; }
+    public void setMembershipRequestStatus(String value) { this.membershipRequestStatus = value; }
+
+    public String getMembershipRequestPlan() { return membershipRequestPlan; }
+    public void setMembershipRequestPlan(String value) { this.membershipRequestPlan = value; }
 
     public long getCreatedAt() { return createdAt; }
     public void setCreatedAt(long createdAt) { this.createdAt = createdAt; }

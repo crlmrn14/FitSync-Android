@@ -1,56 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="22dp">
 
         <TextView
+            style="@style/Fs.Display"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Schedule a visit"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/selectDateButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Select date" />
-
-        <Button
-            android:id="@+id/selectTimeButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Select time" />
+            android:layout_marginTop="6dp"
+            android:text="@string/book_title_a"
+            android:textSize="64dp" />
 
         <TextView
+            style="@style/Fs.Display"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Review"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="-8dp"
+            android:text="@string/book_title_b"
+            android:textColor="@color/fs_yellow"
+            android:textSize="64dp" />
 
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/selectDateButton"
+                style="@style/Fs.Button.Select"
+                android:layout_width="match_parent"
+                android:layout_height="76dp"
+                android:text="Select date" />
+
+            <TextView
+                style="@style/Fs.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="18dp"
+                android:letterSpacing="0.27"
+                android:text="@string/book_date" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/selectTimeButton"
+                style="@style/Fs.Button.Select"
+                android:layout_width="match_parent"
+                android:layout_height="76dp"
+                android:text="Select time" />
+
+            <TextView
+                style="@style/Fs.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="18dp"
+                android:letterSpacing="0.27"
+                android:text="@string/book_time" />
+        </FrameLayout>
+
+        <TextView
+            style="@style/Fs.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="@string/book_review" />
+
+        <!-- Text and text color are set from ScheduleFragment -->
         <TextView
             android:id="@+id/reviewText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textSize="16sp" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_note"
+            android:fontFamily="@font/chivomono_regular"
+            android:letterSpacing="0.1"
+            android:lineSpacingExtra="4dp"
+            android:paddingStart="20dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="8dp"
+            android:textSize="12sp" />
 
-        <Button
-            android:id="@+id/confirmVisitButton"
+        <Space
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/confirmVisitButton"
+            style="@style/Fs.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
             android:layout_marginTop="24dp"
             android:enabled="false"
-            android:text="Confirm visit" />
+            android:text="@string/book_confirm"
+            android:textSize="28sp" />
     </LinearLayout>
 </ScrollView>

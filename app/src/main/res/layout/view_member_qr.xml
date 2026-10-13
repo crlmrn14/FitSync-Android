@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Attendance QR block for the Pass tab. Filled by MemberQr.bind(...).
+     Both groups start hidden; Java shows exactly one of them. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="22dp"
+    android:orientation="vertical">
+
+    <TextView
+        style="@style/Fs.Label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/qr_section_title" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp">
+
+        <!-- Active membership: the QR -->
+        <LinearLayout
+            android:id="@+id/qrActiveGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_ticket"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/qrStatusText"
+                style="@style/Fs.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/fs_yellow" />
+
+            <FrameLayout
+                android:layout_width="244dp"
+                android:layout_height="244dp"
+                android:layout_marginTop="14dp"
+                android:background="@color/white"
+                android:padding="6dp">
+
+                <ImageView
+                    android:id="@+id/memberQrImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/qr_image_desc"
+                    android:scaleType="fitCenter" />
+            </FrameLayout>
+
+            <TextView
+                style="@style/Fs.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center"
+                android:letterSpacing="0.1"
+                android:text="@string/qr_caption"
+                android:textAllCaps="false"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- No active membership: message instead of a QR -->
+        <LinearLayout
+            android:id="@+id/qrLockedGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_qr_locked"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="16dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/qrLockedTitle"
+                style="@style/Fs.Display"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/fs_red"
+                android:textSize="30dp" />
+
+            <TextView
+                android:id="@+id/qrLockedText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/chivomono_regular"
+                android:lineSpacingExtra="3dp"
+                android:textColor="@color/fs_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

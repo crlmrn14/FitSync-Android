@@ -8,6 +8,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -15,6 +16,8 @@ import com.example.fitsync.R;
 import com.example.fitsync.ui.auth.LandingActivity;
 import com.example.fitsync.ui.profile.ProfileDetailsActivity;
 import com.example.fitsync.util.DateHelper;
+import com.example.fitsync.util.MemberQr;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /**
  * Profile tab: name at the top, "Joined October, 2026",
@@ -37,22 +40,53 @@ public class ProfileFragment extends Fragment {
         TextView joinedText = view.findViewById(R.id.joinedText);
         Button detailsButton = view.findViewById(R.id.profileDetailsButton);
         Button logoutButton = view.findViewById(R.id.logoutButton);
+        TextView memberIdText = view.findViewById(R.id.memberIdText);
+        TextView emailText    = view.findViewById(R.id.emailText);
+        TextView phoneText    = view.findViewById(R.id.phoneText);
+        TextView cityText     = view.findViewById(R.id.cityText);
 
         viewModel.getUser().observe(getViewLifecycleOwner(), user -> {
-            nameText.setText(user.getFullName());
+            String first = user.getFirstName() == null ? "" : user.getFirstName();
+            String last  = user.getLastName()  == null ? "" : user.getLastName();
+            nameText.setText((first + "\n" + last).trim());          // two lines, like the pass design
             joinedText.setText(DateHelper.joinedText(user.getCreatedAt()));
+            memberIdText.setText("ID [" + (user.getMemberId() == null ? "-" : user.getMemberId()) + "]");
+            emailText.setText(user.getEmail() == null ? "-" : user.getEmail());
+            phoneText.setText(user.getPhone() == null ? "-" : user.getPhone());
+            cityText.setText(user.getCity() == null ? "-" : user.getCity());
+            MemberQr.bind(view, user);
         });
 
         detailsButton.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), ProfileDetailsActivity.class)));
 
-        logoutButton.setOnClickListener(v -> {
+        logoutButton.setOnClickListener(v -> showLogoutConfirmationDialog());
+    }
+
+    private void showLogoutConfirmationDialog() {
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_logout, null);
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Fs_Dialog)
+                .setView(dialogView)
+                .create();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        Button cancelButton = dialogView.findViewById(R.id.cancelButton);
+        Button continueButton = dialogView.findViewById(R.id.continueButton);
+
+        cancelButton.setOnClickListener(v -> dialog.dismiss());
+        continueButton.setOnClickListener(v -> {
+            dialog.dismiss();
             viewModel.logout();
             Intent intent = new Intent(requireContext(), LandingActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             requireActivity().finish();
         });
+
+        dialog.show();
     }
 
     @Override

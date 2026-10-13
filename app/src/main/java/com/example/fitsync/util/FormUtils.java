@@ -17,13 +17,14 @@ public final class FormUtils {
 
     private FormUtils() { }
 
-    public static final int RED = Color.parseColor("#D32F2F");
+    public static final int RED = Color.parseColor("#E8322B");
 
     // Keys the ViewModels use to say WHICH field has a problem
     public static final String FIRST_NAME = "firstName";
     public static final String LAST_NAME = "lastName";
     public static final String EMAIL = "email";
     public static final String PASSWORD = "password";
+    public static final String CONFIRM_PASSWORD = "confirmPassword";
     public static final String PHONE = "phone";
     public static final String BIRTHDATE = "birthdate";
     public static final String GENDER = "gender";

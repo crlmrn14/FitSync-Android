@@ -5,6 +5,15 @@
     <!-- Needed to talk to Firebase -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Camera for the QR scanner. Not required, so the app still installs on devices without one. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -13,14 +22,13 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.FitSync"
+        android:theme="@style/Theme.FitSync.Bright"
         tools:targetApi="31">
 
         <!-- Landing screen -->
         <activity
             android:name=".ui.auth.LandingActivity"
-            android:exported="true"
-            android:theme="@style/Theme.FitSync.Bright">
+            android:exported="true">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -33,7 +41,6 @@
         <activity
             android:name=".ui.auth.LoginActivity"
             android:exported="false"
-            android:theme="@style/Theme.FitSync.Bright"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- Registration: step 1 -->
@@ -53,11 +60,26 @@
             android:name=".ui.home.MemberMainActivity"
             android:exported="false" />
 
+        <!-- Attendance: Scanner + My QR -->
+        <activity
+            android:name=".ui.attendance.AttendanceActivity"
+            android:exported="false" />
+
         <!-- Profile details -->
         <activity
             android:name=".ui.profile.ProfileDetailsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Gym details (hours, contact, coaches, map) -->
+        <activity
+            android:name=".ui.gym.GymDetailsActivity"
+            android:exported="false" />
+
+        <!-- Membership selection (placeholder; no payment yet) -->
+        <activity
+            android:name=".ui.membership.MembershipPurchaseActivity"
+            android:exported="false" />
 
     </application>
 

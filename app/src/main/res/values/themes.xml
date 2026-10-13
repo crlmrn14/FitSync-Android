@@ -2,12 +2,11 @@
     <!-- Base application theme. -->
     <style name="Base.Theme.FitSync" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 
     <style name="Theme.FitSync" parent="Base.Theme.FitSync" />
 
-    <!-- New dark design. Applied only to redesigned screens (set per activity in the manifest). -->
+    <!-- Bright Fitness dark design. Set this as the application theme in the manifest. -->
     <style name="Theme.FitSync.Bright" parent="Theme.Material3.Dark.NoActionBar">
         <item name="android:windowBackground">@color/fs_bg</item>
         <item name="android:statusBarColor">@color/fs_bg</item>
@@ -16,6 +15,13 @@
         <item name="colorOnPrimary">@color/fs_ink</item>
         <item name="colorSurface">@color/fs_bg</item>
         <item name="colorOnSurface">@color/fs_text</item>
+        <item name="colorError">@color/fs_red</item>
         <item name="colorControlActivated">@color/fs_yellow</item>
+        <!-- Square corners everywhere (dialogs, pickers, menus) -->
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Fs</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Fs</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Fs</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Fs.Dialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Fs.Dialog</item>
     </style>
 </resources>
