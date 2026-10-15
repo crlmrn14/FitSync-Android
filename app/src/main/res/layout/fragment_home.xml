@@ -18,7 +18,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:gravity="bottom"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
@@ -26,20 +26,18 @@
                 style="@style/Fs.Display"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-44dp"
-                android:layout_marginBottom="-46dp"
-                android:letterSpacing="-0.02"
+                android:includeFontPadding="true"
+                android:letterSpacing="-0.03"
                 android:text="00"
                 android:textColor="@color/fs_yellow"
-                android:textSize="190dp" />
+                android:textSize="120sp" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
-                android:orientation="vertical"
-                android:paddingBottom="4dp">
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/dateLabelText"
@@ -55,7 +53,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="Loading..."
-                    android:textSize="40dp" />
+                    android:textSize="36sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -82,7 +80,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:text="@string/ms_loading"
-                android:textSize="32dp" />
+                android:textSize="30sp" />
 
             <TextView
                 android:id="@+id/membershipDetailText"
@@ -114,6 +112,93 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- Live gym occupancy (Firestore settings/occupancy, written by the admin website) -->
+        <LinearLayout
+            android:id="@+id/occupancyCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_fs_card"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                style="@style/Fs.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/occ_label" />
+
+            <TextView
+                android:id="@+id/occupancyStateText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/occ_loading"
+                android:textColor="@color/fs_text"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:id="@+id/occupancyContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical">
+
+                    <com.google.android.material.progressindicator.CircularProgressIndicator
+                        android:id="@+id/occupancyRing"
+                        style="@style/Widget.Material3.CircularProgressIndicator"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:indeterminate="false"
+                        android:max="100"
+                        android:progress="0"
+                        app:indicatorColor="@color/fs_text"
+                        app:indicatorInset="0dp"
+                        app:indicatorSize="124dp"
+                        app:trackColor="@color/fs_line"
+                        app:trackCornerRadius="6dp"
+                        app:trackThickness="12dp" />
+
+                    <TextView
+                        android:id="@+id/occupancyCountText"
+                        style="@style/Fs.Display"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:textSize="34sp" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="18dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/occupancyLevelText"
+                        style="@style/Fs.Display"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="34sp" />
+
+                    <TextView
+                        style="@style/Fs.Label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/occ_caption" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- Upcoming visit (hidden until visits are loaded) -->
         <LinearLayout
             android:id="@+id/upcomingSection"
@@ -139,15 +224,18 @@
                     android:id="@+id/scheduleVisitButton"
                     style="@style/Fs.Button.Primary"
                     android:layout_width="match_parent"
-                    android:layout_height="54dp"
-                    android:layout_marginHorizontal="26dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="54dp"
+                    android:layout_marginHorizontal="16dp"
                     android:layout_marginVertical="6dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:text="@string/home_no_visit"
-                    android:textSize="24sp"
+                    android:textSize="17sp"
                     app:icon="@drawable/ic_arrow_right"
                     app:iconGravity="textEnd"
-                    app:iconPadding="10dp"
-                    app:iconSize="24dp"
+                    app:iconPadding="8dp"
+                    app:iconSize="22dp"
                     app:iconTint="@color/fs_ink" />
             </FrameLayout>
 
@@ -163,7 +251,7 @@
                 android:paddingTop="16dp"
                 android:paddingEnd="18dp"
                 android:paddingBottom="16dp"
-                android:textSize="30dp" />
+                android:textSize="26sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/cancelUpcomingButton"
@@ -260,7 +348,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/gym_card_title"
-                android:textSize="32dp" />
+                android:textSize="28sp" />
 
             <TextView
                 android:layout_width="match_parent"

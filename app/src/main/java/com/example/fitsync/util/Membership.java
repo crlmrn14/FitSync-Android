@@ -108,7 +108,8 @@ public final class Membership {
         }
     }
 
-    private static String todayInGymTimezone() {
+    /** Today as "yyyy-MM-dd" in the gym timezone (Asia/Manila), same day the admin website uses. */
+    public static String todayInGymTimezone() {
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
         format.setTimeZone(TimeZone.getTimeZone(GYM_TIMEZONE));
         return format.format(new Date());

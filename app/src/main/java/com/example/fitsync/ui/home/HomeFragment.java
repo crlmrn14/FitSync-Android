@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.fitsync.R;
 import com.example.fitsync.data.VisitRepository;
 import com.example.fitsync.data.model.MembershipPlan;
+import com.example.fitsync.data.model.Occupancy;
 import com.example.fitsync.data.model.User;
 import com.example.fitsync.data.model.Visit;
 import com.example.fitsync.ui.gym.GymDetailsActivity;
@@ -35,6 +36,7 @@ import com.example.fitsync.ui.membership.PlanAdapter;
 import com.example.fitsync.util.Membership;
 import com.example.fitsync.util.VisitTime;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -63,6 +65,17 @@ public class HomeFragment extends Fragment {
     private TextView membershipDetailText;
     private TextView membershipPendingNoteText;
     private MaterialButton membershipActionButton;
+
+    // Live occupancy card
+    private static final long OCCUPANCY_TICK_MS = 30000;
+    private OccupancyViewModel occupancyViewModel;
+    private TextView occupancyStateText;
+    private View occupancyContent;
+    private CircularProgressIndicator occupancyRing;
+    private TextView occupancyCountText;
+    private TextView occupancyLevelText;
+    private final Handler occupancyHandler = new Handler(Looper.getMainLooper());
+    private final Runnable occupancyTick = this::tickOccupancy;
 
     // Plans carousel
     private static final long SLIDE_INTERVAL_MS = 5000;
@@ -103,6 +116,7 @@ public class HomeFragment extends Fragment {
         membershipPendingNoteText = view.findViewById(R.id.membershipPendingNoteText);
         membershipActionButton = view.findViewById(R.id.membershipActionButton);
         membershipActionButton.setOnClickListener(v -> openPurchase(null));
+        setupOccupancy(view);
         setupPlansCarousel(view);
         view.findViewById(R.id.gymCard).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), GymDetailsActivity.class)));
@@ -140,6 +154,9 @@ public class HomeFragment extends Fragment {
         homeViewModel.loadUser();   // pick up a plan the admin just assigned / renewed
         resumed = true;
         scheduleSlide();
+        occupancyViewModel.refresh();                       // re-apply the clock right away
+        occupancyHandler.removeCallbacks(occupancyTick);
+        occupancyHandler.postDelayed(occupancyTick, OCCUPANCY_TICK_MS);
     }
 
     @Override
@@ -147,13 +164,72 @@ public class HomeFragment extends Fragment {
         super.onPause();
         resumed = false;
         slideHandler.removeCallbacks(slideRunnable);
+        occupancyHandler.removeCallbacks(occupancyTick);
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         slideHandler.removeCallbacks(slideRunnable);
+        occupancyHandler.removeCallbacks(occupancyTick);
         plansRecycler.setAdapter(null);
+    }
+
+    // ---------------------------------------------------------------- live occupancy card
+
+    private void setupOccupancy(View view) {
+        occupancyStateText = view.findViewById(R.id.occupancyStateText);
+        occupancyContent = view.findViewById(R.id.occupancyContent);
+        occupancyRing = view.findViewById(R.id.occupancyRing);
+        occupancyCountText = view.findViewById(R.id.occupancyCountText);
+        occupancyLevelText = view.findViewById(R.id.occupancyLevelText);
+
+        occupancyViewModel = new ViewModelProvider(requireActivity()).get(OccupancyViewModel.class);
+        occupancyViewModel.getState().observe(getViewLifecycleOwner(), s -> renderOccupancy());
+        occupancyViewModel.getDisplay().observe(getViewLifecycleOwner(), d -> renderOccupancy());
+    }
+
+    /** Real numbers only: while loading or unavailable no count is shown at all. */
+    private void renderOccupancy() {
+        OccupancyViewModel.State state = occupancyViewModel.getState().getValue();
+        OccupancyViewModel.Display d = occupancyViewModel.getDisplay().getValue();
+        if (state != OccupancyViewModel.State.READY || d == null) {
+            occupancyContent.setVisibility(View.GONE);
+            occupancyStateText.setVisibility(View.VISIBLE);
+            occupancyStateText.setText(state == OccupancyViewModel.State.UNAVAILABLE
+                    ? R.string.occ_unavailable : R.string.occ_loading);
+            return;
+        }
+        occupancyStateText.setVisibility(View.GONE);
+        occupancyContent.setVisibility(View.VISIBLE);
+
+        int levelName;
+        int colorRes;
+        if (d.level == Occupancy.Level.CROWDED) {
+            levelName = R.string.occ_crowded;
+            colorRes = R.color.fs_red;
+        } else if (d.level == Occupancy.Level.MODERATE) {
+            levelName = R.string.occ_moderate;
+            colorRes = R.color.fs_yellow;
+        } else {
+            levelName = R.string.occ_low;
+            colorRes = R.color.fs_text;
+        }
+        int color = ContextCompat.getColor(requireContext(), colorRes);
+        occupancyRing.setIndicatorColor(color);
+        occupancyRing.setProgressCompat(d.percent, true);
+        occupancyCountText.setText(getString(R.string.occ_count, d.count, d.capacity));
+        occupancyLevelText.setText(levelName);
+        occupancyLevelText.setTextColor(color);
+        occupancyRing.setContentDescription(
+                getString(R.string.occ_ring_desc, d.count, d.capacity, getString(levelName)));
+    }
+
+    /** Every 30 s: walk-in timers end and closing time passes without any new data arriving. */
+    private void tickOccupancy() {
+        if (!resumed) return;
+        occupancyViewModel.refresh();
+        occupancyHandler.postDelayed(occupancyTick, OCCUPANCY_TICK_MS);
     }
 
     private void openPurchase(String planId) {
