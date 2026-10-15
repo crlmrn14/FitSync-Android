@@ -96,6 +96,17 @@
             android:name=".ui.membership.MembershipResultActivity"
             android:exported="false" />
 
+        <!-- Lets the camera app save the profile selfie (face check-in) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/face_file_paths" />
+        </provider>
+
     </application>
 
 </manifest>

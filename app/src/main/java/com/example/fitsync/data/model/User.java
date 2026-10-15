@@ -29,6 +29,9 @@ public class User {
     private String membershipRequestStatus;   // e.g. "pending"
     private String membershipRequestPlan;     // plan name requested, e.g. "1 Month"
     private long createdAt;       // milliseconds, used for "Joined October, 2026"
+    // Face check-in (read by the admin website)
+    private String photoUrl;      // profile picture: "data:image/jpeg;base64,..." (or an https URL set elsewhere)
+    private boolean faceConsent;  // "Allow face check-in" switch; missing in Firestore = false
 
     public User() { }
 
@@ -85,6 +88,12 @@ public class User {
 
     public long getCreatedAt() { return createdAt; }
     public void setCreatedAt(long createdAt) { this.createdAt = createdAt; }
+
+    public String getPhotoUrl() { return photoUrl; }
+    public void setPhotoUrl(String photoUrl) { this.photoUrl = photoUrl; }
+
+    public boolean isFaceConsent() { return faceConsent; }
+    public void setFaceConsent(boolean faceConsent) { this.faceConsent = faceConsent; }
 
     /** Not a Firestore field - @Exclude keeps it from ever being saved. */
     @Exclude

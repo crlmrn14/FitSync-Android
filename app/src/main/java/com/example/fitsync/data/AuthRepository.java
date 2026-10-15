@@ -1,5 +1,7 @@
 package com.example.fitsync.data;
 
+import android.util.Base64;
+
 import com.example.fitsync.data.model.User;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -129,5 +131,41 @@ public class AuthRepository {
         usersRef.document(firebaseUser.getUid()).update(changes)
                 .addOnSuccessListener(unused -> callback.onSuccess())
                 .addOnFailureListener(e -> callback.onError("Could not update profile: " + e.getMessage()));
+    }
+
+    /**
+     * Face check-in: saves the selfie (small JPEG bytes) as a base64 data URL in users/{uid}.photoUrl.
+     * No Firebase Storage is needed (Storage requires the Blaze plan). The admin website reads
+     * data: pictures from this field too.
+     */
+    public void uploadProfilePhoto(byte[] jpeg, ResultCallback callback) {
+        FirebaseUser firebaseUser = auth.getCurrentUser();
+        if (firebaseUser == null) {
+            callback.onError("Not logged in.");
+            return;
+        }
+        Map<String, Object> changes = new HashMap<>();
+        changes.put("photoUrl", "data:image/jpeg;base64," + Base64.encodeToString(jpeg, Base64.NO_WRAP));
+        changes.put("updatedAt", System.currentTimeMillis());
+
+        usersRef.document(firebaseUser.getUid()).update(changes)
+                .addOnSuccessListener(unused -> callback.onSuccess())
+                .addOnFailureListener(e -> callback.onError("Could not save photo: " + e.getMessage()));
+    }
+
+    /** "Allow face check-in" switch -> users/{uid}.faceConsent (true or false). */
+    public void updateFaceConsent(boolean allowed, ResultCallback callback) {
+        FirebaseUser firebaseUser = auth.getCurrentUser();
+        if (firebaseUser == null) {
+            callback.onError("Not logged in.");
+            return;
+        }
+        Map<String, Object> changes = new HashMap<>();
+        changes.put("faceConsent", allowed);
+        changes.put("updatedAt", System.currentTimeMillis());
+
+        usersRef.document(firebaseUser.getUid()).update(changes)
+                .addOnSuccessListener(unused -> callback.onSuccess())
+                .addOnFailureListener(e -> callback.onError("Could not save your choice: " + e.getMessage()));
     }
 }
