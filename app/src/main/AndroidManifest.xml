@@ -46,6 +46,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Face login camera screen -->
+        <activity
+            android:name=".ui.auth.FaceScanLoginActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <!-- Registration: step 1 -->
         <activity
             android:name=".ui.auth.RegisterActivity"
@@ -57,6 +63,11 @@
             android:name=".ui.auth.RegisterDetailsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Check your email (email verification) -->
+        <activity
+            android:name=".ui.auth.VerifyEmailActivity"
+            android:exported="false" />
 
         <!-- Main screen with bottom navigation -->
         <activity

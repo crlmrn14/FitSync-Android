@@ -12,8 +12,10 @@ constraintlayout = "2.2.1"
 lifecycle = "2.8.4"
 firebaseBom = "33.1.2"
 googleServices = "4.4.2"
+guava = "33.2.1-android"
 
 [libraries]
+guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

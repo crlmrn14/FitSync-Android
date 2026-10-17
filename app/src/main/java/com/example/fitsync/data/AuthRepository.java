@@ -3,7 +3,12 @@ package com.example.fitsync.data;
 import android.util.Base64;
 
 import com.example.fitsync.data.model.User;
+import com.google.firebase.FirebaseNetworkException;
+import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthException;
+import com.google.firebase.auth.FirebaseAuthInvalidUserException;
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -25,20 +30,52 @@ public class AuthRepository {
         void onError(String message);
     }
 
+    /** Registration result. emailError is null when the verification link was sent, otherwise why it was not. */
+    public interface RegisterCallback {
+        void onRegistered(String emailError);
+        void onError(String message);
+    }
+
+    /** Result of "I've verified": verified = true only when Firebase says the email link was opened. */
+    public interface VerifiedCallback {
+        void onChecked(boolean verified);
+        void onError(String message);
+    }
+
+    /** Shown for Firebase's "too many requests" error. The screen compares against it to start the cooldown. */
+    public static final String MSG_TOO_MANY_REQUESTS =
+            "Too many requests. Please wait a few minutes before trying again.";
+
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
     private final CollectionReference usersRef =
             FirebaseFirestore.getInstance().collection("users");
 
+    /** True only for a signed-in user whose email has been verified. */
     public boolean isLoggedIn() {
-        return auth.getCurrentUser() != null;
+        FirebaseUser user = auth.getCurrentUser();
+        return user != null && user.isEmailVerified();
+    }
+
+    /** Signed in, but the email link has not been opened yet: the "Check your email" screen applies. */
+    public boolean needsVerification() {
+        FirebaseUser user = auth.getCurrentUser();
+        return user != null && !user.isEmailVerified();
+    }
+
+    /** Email of the signed-in user (shown on the "Check your email" screen), or null. */
+    public String currentEmail() {
+        FirebaseUser user = auth.getCurrentUser();
+        return user == null ? null : user.getEmail();
     }
 
     /**
      * Step 1: create the Firebase Auth account (email + password).
      * Step 2: save the full profile in Firestore at users/{uid}.
+     * Step 3: send the verification link. If only this step fails the account is still created:
+     *         the member lands on "Check your email" and can tap Resend (see RegisterCallback).
      * "details" carries everything from the "More about you" page.
      */
-    public void register(String email, String password, User details, ResultCallback callback) {
+    public void register(String email, String password, User details, RegisterCallback callback) {
         auth.createUserWithEmailAndPassword(email, password)
                 .addOnSuccessListener(result -> {
                     FirebaseUser firebaseUser = result.getUser();
@@ -46,7 +83,21 @@ public class AuthRepository {
                         callback.onError("Registration failed. Please try again.");
                         return;
                     }
-                    saveProfile(firebaseUser, details, callback);
+                    saveProfile(firebaseUser, details, new ResultCallback() {
+                        @Override
+                        public void onSuccess() {
+                            sendVerificationTo(firebaseUser, new ResultCallback() {
+                                @Override
+                                public void onSuccess() { callback.onRegistered(null); }
+
+                                @Override
+                                public void onError(String message) { callback.onRegistered(message); }
+                            });
+                        }
+
+                        @Override
+                        public void onError(String message) { callback.onError(message); }
+                    });
                 })
                 .addOnFailureListener(e -> callback.onError(e.getMessage()));
     }
@@ -86,6 +137,82 @@ public class AuthRepository {
 
     public void logout() {
         auth.signOut();
+    }
+
+    // ------------------------------------------------------------------ email verification
+
+    private void sendVerificationTo(FirebaseUser user, ResultCallback callback) {
+        user.sendEmailVerification()
+                .addOnSuccessListener(unused -> callback.onSuccess())
+                .addOnFailureListener(e -> callback.onError(readableError(e)));
+    }
+
+    /** "Resend link" on the Check your email screen. */
+    public void resendVerification(ResultCallback callback) {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null) {
+            callback.onError("Your session has ended. Please log in again.");
+            return;
+        }
+        if (user.isEmailVerified()) {
+            callback.onError("Your email is already verified. Tap \"I\u2019ve verified\".");
+            return;
+        }
+        sendVerificationTo(user, callback);
+    }
+
+    /**
+     * "I've verified": asks Firebase for the latest account state. When the email is verified it also
+     * refreshes the sign-in token, because Firestore's rules read email_verified from that token and
+     * would otherwise keep refusing the profile until the token expires (up to an hour).
+     */
+    public void checkVerified(VerifiedCallback callback) {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null) {
+            callback.onError("Your session has ended. Please log in again.");
+            return;
+        }
+        user.reload()
+                .addOnSuccessListener(unused -> {
+                    FirebaseUser fresh = auth.getCurrentUser();
+                    if (fresh == null) {
+                        callback.onError("Your session has ended. Please log in again.");
+                    } else if (!fresh.isEmailVerified()) {
+                        callback.onChecked(false);
+                    } else {
+                        fresh.getIdToken(true)
+                                .addOnSuccessListener(token -> callback.onChecked(true))
+                                .addOnFailureListener(e -> callback.onError(readableError(e)));
+                    }
+                })
+                .addOnFailureListener(e -> callback.onError(readableError(e)));
+    }
+
+    /** Turns a Firebase exception into a short message a member can understand. */
+    static String readableError(Exception e) {
+        if (e instanceof FirebaseTooManyRequestsException) return MSG_TOO_MANY_REQUESTS;
+        if (e instanceof FirebaseNetworkException) {
+            return "No internet connection. Check your network and try again.";
+        }
+        if (e instanceof FirebaseAuthRecentLoginRequiredException) {
+            return "For your security, please log in again and retry.";
+        }
+        if (e instanceof FirebaseAuthInvalidUserException) {
+            String code = ((FirebaseAuthInvalidUserException) e).getErrorCode();
+            return "ERROR_USER_DISABLED".equals(code)
+                    ? "This account has been disabled."
+                    : "Your session has ended. Please log in again.";
+        }
+        if (e instanceof FirebaseAuthException) {
+            String code = ((FirebaseAuthException) e).getErrorCode();
+            if ("ERROR_INVALID_USER_TOKEN".equals(code) || "ERROR_USER_TOKEN_EXPIRED".equals(code)) {
+                return "Your session has ended. Please log in again.";
+            }
+        }
+        String message = e.getMessage() == null ? "" : e.getMessage().toLowerCase(Locale.ROOT);
+        if (message.contains("too many") || message.contains("blocked all requests")) return MSG_TOO_MANY_REQUESTS;
+        if (message.contains("network")) return "No internet connection. Check your network and try again.";
+        return "Something went wrong. Please try again in a moment.";
     }
 
     public void loadCurrentUser(UserCallback callback) {

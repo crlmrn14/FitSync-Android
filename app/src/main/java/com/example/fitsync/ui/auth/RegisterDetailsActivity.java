@@ -16,7 +16,6 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.fitsync.R;
 import com.example.fitsync.data.model.User;
-import com.example.fitsync.ui.home.MemberMainActivity;
 import com.example.fitsync.util.DateHelper;
 import com.example.fitsync.util.FormOptions;
 import com.example.fitsync.util.FormUtils;
@@ -132,8 +131,12 @@ public class RegisterDetailsActivity extends AppCompatActivity {
         viewModel.getError().observe(this, message -> FormUtils.showBanner(formError, message));
         viewModel.isSuccess().observe(this, ok -> {
             if (Boolean.TRUE.equals(ok)) {
-                // Firebase signs the new user in automatically after registering
-                Intent intent = new Intent(this, MemberMainActivity.class);
+                // Account created. Firebase signed the member in, but Home stays closed until the
+                // email link is opened: go to "Check your email" (the link was sent by register()).
+                String sendError = viewModel.getVerificationSendError();
+                Intent intent = new Intent(this, VerifyEmailActivity.class);
+                intent.putExtra(VerifyEmailActivity.EXTRA_JUST_SENT, sendError == null);
+                intent.putExtra(VerifyEmailActivity.EXTRA_SEND_ERROR, sendError);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
                 finish();

@@ -37,11 +37,23 @@ public class AuthViewModel extends ViewModel {
     private final MutableLiveData<String> error = new MutableLiveData<>();
     private final MutableLiveData<Map<String, String>> loginErrors = new MutableLiveData<>();
     private final MutableLiveData<Boolean> success = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> verificationNeeded = new MutableLiveData<>();
+    private String verificationSendError;   // null = the link was sent after registering
 
     public LiveData<Boolean> isLoading() { return loading; }
     public LiveData<String> getError() { return error; }
     public LiveData<Map<String, String>> getLoginErrors() { return loginErrors; }
     public LiveData<Boolean> isSuccess() { return success; }
+
+    /** True after a correct login when the account's email is not verified yet. */
+    public LiveData<Boolean> isVerificationNeeded() { return verificationNeeded; }
+
+    public void resetVerificationNeeded() {
+        verificationNeeded.setValue(null);
+    }
+
+    /** After registering: null if the verification link was sent, otherwise the reason it was not. */
+    public String getVerificationSendError() { return verificationSendError; }
 
     /** Call after reacting to success, so a screen rotation does not react twice. */
     public void resetResult() {
@@ -52,8 +64,14 @@ public class AuthViewModel extends ViewModel {
         repository.logout();
     }
 
+    /** True only for a signed-in member whose email is verified. */
     public boolean isLoggedIn() {
         return repository.isLoggedIn();
+    }
+
+    /** Signed in but not verified yet: show "Check your email" instead of Home. */
+    public boolean isSignedInButUnverified() {
+        return repository.needsVerification();
     }
 
     public Map<String, String> validateLoginInput(String email, String password) {
@@ -84,7 +102,11 @@ public class AuthViewModel extends ViewModel {
             public void onSuccess() {
                 loading.setValue(false);
                 loginErrors.setValue(new LinkedHashMap<>());
-                success.setValue(true);
+                if (repository.needsVerification()) {
+                    verificationNeeded.setValue(true);      // correct password, email not verified
+                } else {
+                    success.setValue(true);
+                }
             }
 
             @Override
@@ -202,7 +224,20 @@ public class AuthViewModel extends ViewModel {
         details.setBarangay(details.getBarangay().trim());
 
         loading.setValue(true);
-        repository.register(email.trim(), password, details, callback());
+        repository.register(email.trim(), password, details, new AuthRepository.RegisterCallback() {
+            @Override
+            public void onRegistered(String emailError) {
+                verificationSendError = emailError;
+                loading.setValue(false);
+                success.setValue(true);
+            }
+
+            @Override
+            public void onError(String message) {
+                loading.setValue(false);
+                error.setValue(message);
+            }
+        });
     }
 
     private boolean isBlank(String value) {
@@ -213,19 +248,4 @@ public class AuthViewModel extends ViewModel {
         return !TextUtils.isEmpty(email) && Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches();
     }
 
-    private AuthRepository.ResultCallback callback() {
-        return new AuthRepository.ResultCallback() {
-            @Override
-            public void onSuccess() {
-                loading.setValue(false);
-                success.setValue(true);
-            }
-
-            @Override
-            public void onError(String message) {
-                loading.setValue(false);
-                error.setValue(message);
-            }
-        };
-    }
 }

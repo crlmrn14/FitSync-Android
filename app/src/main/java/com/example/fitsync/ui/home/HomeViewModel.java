@@ -30,11 +30,13 @@ public class HomeViewModel extends ViewModel {
     // Face check-in: profile picture upload (photoBusy) and "picture saved" event (photoUpdated)
     private final MutableLiveData<Boolean> photoBusy = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> photoUpdated = new MutableLiveData<>(false);
+    private final MutableLiveData<String> consentMessage = new MutableLiveData<>();
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
 
     public LiveData<User> getUser() { return user; }
     public LiveData<Boolean> isPhotoBusy() { return photoBusy; }
     public LiveData<Boolean> isPhotoUpdated() { return photoUpdated; }
+    public LiveData<String> getConsentMessage() { return consentMessage; }
     public LiveData<String> getError() { return error; }
     public LiveData<Boolean> isSaving() { return saving; }
     public LiveData<Boolean> isSaved() { return saved; }
@@ -139,11 +141,16 @@ public class HomeViewModel extends ViewModel {
         photoUpdated.setValue(false);
     }
 
+    public void consumeConsentMessage() {
+        consentMessage.setValue(null);
+    }
+
     /** "Allow face check-in" switch. Saved right away; the screen reloads the real value after. */
     public void setFaceConsent(boolean allowed) {
         repository.updateFaceConsent(allowed, new AuthRepository.ResultCallback() {
             @Override
             public void onSuccess() {
+                consentMessage.setValue(allowed ? "Face login enabled" : "Face login disabled");
                 loadUser();
             }
 

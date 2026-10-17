@@ -27,6 +27,15 @@ public class LandingActivity extends AppCompatActivity {
             return;
         }
 
+        // Signed in but the email link was never opened? Back to "Check your email".
+        if (viewModel.isSignedInButUnverified()) {
+            Intent intent = new Intent(this, VerifyEmailActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
         setContentView(R.layout.activity_landing);
         Button createAccountButton = findViewById(R.id.createAccountButton);
         Button loginButton = findViewById(R.id.loginButton);

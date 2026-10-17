@@ -279,6 +279,16 @@
                     app:rippleColor="@color/fs_ink" />
             </FrameLayout>
 
+            <!-- Face login (needs the email typed above) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/faceLoginButton"
+                style="@style/Fs.Button.GhostYellow"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="10dp"
+                android:text="@string/face_login_button"
+                android:textSize="24sp" />
+
             <ProgressBar
                 android:id="@+id/progressBar"
                 style="?android:attr/progressBarStyleSmall"

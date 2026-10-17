@@ -33,6 +33,8 @@ import com.example.fitsync.R;
 import com.example.fitsync.data.model.User;
 import com.example.fitsync.ui.home.HomeViewModel;
 import com.example.fitsync.util.DateHelper;
+import com.example.fitsync.util.FaceLoginSetup;
+import com.example.fitsync.util.FaceVault;
 import com.example.fitsync.util.FormOptions;
 import com.example.fitsync.util.FormUtils;
 import com.example.fitsync.util.ImageLoader;
@@ -80,7 +82,22 @@ public class ProfileDetailsActivity extends AppCompatActivity {
     private static final String STATE_SELFIE = "pending_selfie";
 
     private final CompoundButton.OnCheckedChangeListener consentListener =
-            (button, checked) -> viewModel.setFaceConsent(checked);
+            (button, checked) -> {
+                viewModel.setFaceConsent(checked);
+                if (checked) refreshFaceLogin();
+                if (!checked) {                                   // switched off: forget face login on this phone
+                    User u = viewModel.getUser().getValue();
+                    if (u != null && u.getEmail() != null) FaceVault.clear(this, u.getEmail());
+                }
+            };
+
+    /** Re-enrols the face on this phone using the password saved at the last password login. */
+    private void refreshFaceLogin() {
+        User u = viewModel.getUser().getValue();
+        if (u == null || u.getEmail() == null) return;
+        FaceLoginSetup.refreshFromProfile(this, u.getEmail(), () ->
+                Toast.makeText(this, R.string.face_need_password_once, Toast.LENGTH_LONG).show());
+    }
 
     /** Gallery pick (no permission needed). */
     private final ActivityResultLauncher<String> pickPhoto =
@@ -205,9 +222,16 @@ public class ProfileDetailsActivity extends AppCompatActivity {
             if (photoWasBusy && !busy) clearSelfieFiles();   // upload finished: don't keep the face photo
             photoWasBusy = busy;
         });
+        viewModel.getConsentMessage().observe(this, message -> {
+            if (message != null) {
+                viewModel.consumeConsentMessage();
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            }
+        });
         viewModel.isPhotoUpdated().observe(this, updated -> {
             if (Boolean.TRUE.equals(updated)) {
                 viewModel.consumePhotoUpdated();
+                refreshFaceLogin();                      // re-enrol the NEW picture on this phone
                 Toast.makeText(this, R.string.face_photo_updated, Toast.LENGTH_LONG).show();
             }
         });

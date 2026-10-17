@@ -12,12 +12,18 @@ import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.fitsync.R;
 import com.example.fitsync.ui.home.MemberMainActivity;
+import com.example.fitsync.util.FaceLoginSetup;
+import com.example.fitsync.util.FaceVault;
 import com.example.fitsync.util.FormUtils;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -28,6 +34,16 @@ public class LoginActivity extends AppCompatActivity {
     private Button loginButton;
     private ProgressBar progressBar;
     private boolean isPasswordVisible = false;
+    private Button faceLoginButton;
+    private String typedEmail = "", typedPassword = "";   // kept to set up face login after a password login
+
+    /** Result of the face scan: only comes back here when the member must use the password instead. */
+    private final ActivityResultLauncher<Intent> faceScan =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                Intent data = result.getData();
+                String message = data == null ? null : data.getStringExtra(FaceScanLoginActivity.EXTRA_MESSAGE);
+                if (message != null) showFieldError(passwordError, message);
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,6 +55,11 @@ public class LoginActivity extends AppCompatActivity {
             goToHome();
             return;
         }
+        // Signed in but the email is not verified: show "Check your email" instead of Home.
+        if (viewModel.isSignedInButUnverified()) {
+            goToVerifyEmail();
+            return;
+        }
 
         setContentView(R.layout.activity_login);
         emailInput = findViewById(R.id.emailInput);
@@ -47,6 +68,7 @@ public class LoginActivity extends AppCompatActivity {
         passwordError = findViewById(R.id.passwordError);
         passwordToggle = findViewById(R.id.passwordToggle);
         loginButton = findViewById(R.id.loginButton);
+        faceLoginButton = findViewById(R.id.faceLoginButton);
         progressBar = findViewById(R.id.progressBar);
         TextView registerLink = findViewById(R.id.registerLink);
         TextView backButton = findViewById(R.id.backButton);
@@ -80,8 +102,12 @@ public class LoginActivity extends AppCompatActivity {
             @Override public void afterTextChanged(Editable s) {}
         });
 
-        loginButton.setOnClickListener(v ->
-                viewModel.login(emailInput.getText().toString(), passwordInput.getText().toString()));
+        loginButton.setOnClickListener(v -> {
+            typedEmail = emailInput.getText().toString().trim();
+            typedPassword = passwordInput.getText().toString();
+            viewModel.login(typedEmail, typedPassword);
+        });
+        faceLoginButton.setOnClickListener(v -> startFaceLogin());
         registerLink.setOnClickListener(v ->
                 startActivity(new Intent(this, RegisterActivity.class)));
 
@@ -89,6 +115,7 @@ public class LoginActivity extends AppCompatActivity {
         viewModel.isLoading().observe(this, loading -> {
             progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
             loginButton.setEnabled(!loading);
+            faceLoginButton.setEnabled(!loading);
         });
 
         viewModel.getLoginErrors().observe(this, errors -> {
@@ -98,8 +125,46 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         viewModel.isSuccess().observe(this, ok -> {
-            if (Boolean.TRUE.equals(ok)) goToHome();
+            if (Boolean.TRUE.equals(ok)) {
+                // remember this member's face + login on this phone, so "Login with face" works next time
+                FaceLoginSetup.refresh(this, typedEmail, typedPassword);
+                goToHome();
+            }
         });
+
+        // Correct password but the email is not verified yet
+        viewModel.isVerificationNeeded().observe(this, needed -> {
+            if (Boolean.TRUE.equals(needed)) {
+                viewModel.resetVerificationNeeded();
+                goToVerifyEmail();
+            }
+        });
+    }
+
+    /** "Login with face": email first, then enrolment check, then confirmation, then the camera. */
+    private void startFaceLogin() {
+        String email = emailInput.getText().toString().trim();
+        if (email.isEmpty()) {
+            showFieldError(emailError, getString(R.string.face_login_need_email));
+            return;
+        }
+        // Not enrolled on this phone: the camera is never opened.
+        if (!FaceVault.isEnrolled(this, email)) {
+            new MaterialAlertDialogBuilder(this)
+                    .setMessage(R.string.face_login_not_enrolled)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+            return;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setMessage(R.string.face_login_confirm)
+                .setPositiveButton(R.string.face_login_proceed, (d, w) -> {
+                    Intent intent = new Intent(this, FaceScanLoginActivity.class);
+                    intent.putExtra(FaceScanLoginActivity.EXTRA_EMAIL, email);
+                    faceScan.launch(intent);
+                })
+                .setNegativeButton(R.string.face_login_cancel, null)
+                .show();
     }
 
     private void showFieldError(TextView errorTextView, String message) {
@@ -133,6 +198,13 @@ public class LoginActivity extends AppCompatActivity {
         if (selection >= 0) {
             passwordInput.setSelection(selection);
         }
+    }
+
+    private void goToVerifyEmail() {
+        Intent intent = new Intent(this, VerifyEmailActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     private void goToHome() {
