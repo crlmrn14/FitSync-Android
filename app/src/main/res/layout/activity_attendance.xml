@@ -61,7 +61,8 @@
             android:text="@string/att_mode_scanner"
             android:textAllCaps="true"
             android:textColor="@color/fs_mode_tab_text"
-            android:textSize="12sp" />
+            android:textSize="12sp"
+            android:tag="skin:bg_mode_tab" />
 
         <TextView
             android:id="@+id/modeMyQrTab"
@@ -77,7 +78,8 @@
             android:text="@string/att_mode_my_qr"
             android:textAllCaps="true"
             android:textColor="@color/fs_mode_tab_text"
-            android:textSize="12sp" />
+            android:textSize="12sp"
+            android:tag="skin:bg_mode_tab" />
     </LinearLayout>
 
     <!-- Content: one of the two panels is visible -->
@@ -154,7 +156,8 @@
                 android:background="@drawable/bg_ticket"
                 android:orientation="vertical"
                 android:padding="18dp"
-                android:visibility="gone">
+                android:visibility="gone"
+                android:tag="skin:bg_ticket">
 
                 <TextView
                     android:id="@+id/resultTitle"

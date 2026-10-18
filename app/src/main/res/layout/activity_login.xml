@@ -11,7 +11,8 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="300dp"
-        android:background="@drawable/bg_login_header">
+        android:background="@drawable/bg_login_header"
+        android:tag="skin:bg_login_header">
 
         <com.example.fitsync.ui.widget.OutlineTextView
             android:layout_width="wrap_content"
@@ -58,7 +59,8 @@
             android:paddingBottom="22dp"
             android:rotation="3"
             android:scaleType="fitCenter"
-            android:src="@drawable/logo_bright" />
+            android:src="@drawable/logo_bright"
+            android:tag="skin:bg_logo_plate" />
     </FrameLayout>
 
     <!-- Negative top margin tucks the form under the slanted header edge (as in the HTML) -->
@@ -105,7 +107,8 @@
                 android:addStatesFromChildren="true"
                 android:background="@drawable/bg_field"
                 android:minHeight="56dp"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:tag="skin:bg_field">
 
                 <ImageView
                     android:layout_width="46dp"
@@ -113,7 +116,8 @@
                     android:background="@color/fs_yellow"
                     android:importantForAccessibility="no"
                     android:scaleType="center"
-                    android:src="@drawable/ic_mail" />
+                    android:src="@drawable/ic_mail"
+                    android:tag="skin:ic_mail" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -170,7 +174,8 @@
                 android:addStatesFromChildren="true"
                 android:background="@drawable/bg_field"
                 android:minHeight="56dp"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:tag="skin:bg_field">
 
                 <ImageView
                     android:layout_width="46dp"
@@ -178,7 +183,8 @@
                     android:background="@color/fs_yellow"
                     android:importantForAccessibility="no"
                     android:scaleType="center"
-                    android:src="@drawable/ic_lock" />
+                    android:src="@drawable/ic_lock"
+                    android:tag="skin:ic_lock" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -258,7 +264,8 @@
                     android:layout_height="66dp"
                     android:importantForAccessibility="no"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/bg_tape" />
+                    android:src="@drawable/bg_tape"
+                    android:tag="skin:bg_tape" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/loginButton"

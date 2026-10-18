@@ -1,6 +1,7 @@
 package com.example.fitsync.util;
 
 import android.graphics.Color;
+import com.example.fitsync.theme.AppSkin;
 import android.text.Editable;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -44,7 +45,7 @@ public final class FormUtils {
             int star = text.lastIndexOf('*');
             if (star >= 0) {
                 SpannableString spannable = new SpannableString(text);
-                spannable.setSpan(new ForegroundColorSpan(RED), star, star + 1,
+                spannable.setSpan(new ForegroundColorSpan(AppSkin.map(RED)), star, star + 1,
                         Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 textView.setText(spannable);
             }

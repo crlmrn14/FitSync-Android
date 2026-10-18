@@ -47,7 +47,8 @@
         <View
             android:layout_width="8dp"
             android:layout_height="8dp"
-            android:background="@drawable/bg_dot_red" />
+            android:background="@drawable/bg_dot_red"
+            android:tag="skin:bg_dot_red" />
 
         <TextView
             android:id="@+id/gymStatusText"
@@ -83,6 +84,7 @@
             android:layout_marginTop="9dp"
             android:layout_marginEnd="9dp"
             android:background="@drawable/bg_dot_red"
-            android:visibility="gone" />
+            android:visibility="gone"
+            android:tag="skin:bg_dot_red" />
     </FrameLayout>
 </LinearLayout>

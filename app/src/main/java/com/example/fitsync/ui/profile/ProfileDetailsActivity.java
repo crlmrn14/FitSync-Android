@@ -1,6 +1,7 @@
 package com.example.fitsync.ui.profile;
 
 import android.Manifest;
+import com.example.fitsync.theme.AppSkin;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
@@ -300,13 +301,13 @@ public class ProfileDetailsActivity extends AppCompatActivity {
                 getString(R.string.face_take_selfie),
                 getString(R.string.face_choose_photo)
         };
-        new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Fs_Dialog)
+        AppSkin.show(new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Fs_Dialog)
                 .setTitle(R.string.face_photo_hint)
                 .setItems(choices, (dialog, which) -> {
                     if (which == 0) startSelfie();
                     else pickPhoto.launch("image/*");
                 })
-                .show();
+                .create());
     }
 
     private void startSelfie() {

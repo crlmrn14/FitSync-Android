@@ -81,7 +81,8 @@
                 android:paddingVertical="6dp"
                 android:rotation="4"
                 android:text="@string/reg_step2_sticker"
-                android:textColor="@color/fs_text" />
+                android:textColor="@color/fs_text"
+                android:tag="skin:bg_sticker" />
         </FrameLayout>
 
         <!-- Progress tracker -->
@@ -579,7 +580,8 @@
                     android:layout_height="66dp"
                     android:importantForAccessibility="no"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/bg_tape" />
+                    android:src="@drawable/bg_tape"
+                    android:tag="skin:bg_tape" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/registerButton"

@@ -1,6 +1,7 @@
 package com.example.fitsync.ui.attendance;
 
 import android.Manifest;
+import com.example.fitsync.theme.AppSkin;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -291,14 +292,13 @@ public class AttendanceActivity extends AppCompatActivity {
         boolean blank = raw == null || raw.trim().isEmpty();
         if (blank) {
             resultTitle.setText(R.string.att_result_invalid_title);
-            resultTitle.setTextColor(ContextCompat.getColor(this, R.color.fs_red));
+            resultTitle.setTextColor(AppSkin.color(this, R.color.fs_red));
             resultBody.setText(R.string.att_result_invalid_body);
         } else {
             // Same member-ID format the website scanner accepts (Membership rules)
             boolean memberId = Membership.memberIdFor(raw, null) != null;
             resultTitle.setText(memberId ? R.string.att_result_member : R.string.att_result_other);
-            resultTitle.setTextColor(ContextCompat.getColor(this,
-                    memberId ? R.color.fs_yellow : R.color.fs_text));
+            resultTitle.setTextColor(AppSkin.color(this, memberId ? R.color.fs_yellow : R.color.fs_text));
             resultBody.setText(raw.trim());
         }
         resultCard.setVisibility(View.VISIBLE);

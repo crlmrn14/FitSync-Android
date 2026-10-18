@@ -1,6 +1,7 @@
 package com.example.fitsync.ui.auth;
 
 import android.content.Intent;
+import com.example.fitsync.theme.AppSkin;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
@@ -92,12 +93,12 @@ public class RegisterActivity extends AppCompatActivity {
     /** "Your password needs:" followed by one line per rule - green with a tick once met. */
     private void showPasswordRules(String password) {
         SpannableStringBuilder text = new SpannableStringBuilder("Your password needs:");
-        text.setSpan(new ForegroundColorSpan(GREY), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new ForegroundColorSpan(AppSkin.map(GREY)), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
         for (PasswordValidator.Rule rule : PasswordValidator.rules(password)) {
             int start = text.length();
             text.append("\n").append(rule.met ? "✓  " : "○  ").append(rule.label);
-            text.setSpan(new ForegroundColorSpan(rule.met ? GREEN : GREY), start, text.length(),
+            text.setSpan(new ForegroundColorSpan(AppSkin.map(rule.met ? GREEN : GREY)), start, text.length(),
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         passwordRules.setText(text);

@@ -124,6 +124,7 @@
 
     <!-- Text fields -->
     <style name="Fs.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="android:tag">skin:til</item>
         <item name="boxStrokeColor">@color/fs_stroke</item>
         <item name="boxStrokeWidth">1.5dp</item>
         <item name="boxStrokeWidthFocused">1.5dp</item>
@@ -138,6 +139,7 @@
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Fs</item>
     </style>
     <style name="Fs.TextInputLayout.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="android:tag">skin:til</item>
         <item name="boxStrokeColor">@color/fs_stroke</item>
         <item name="boxStrokeWidth">1.5dp</item>
         <item name="boxStrokeWidthFocused">1.5dp</item>
@@ -166,9 +168,11 @@
 
     <!-- Profile details: editable fields get a yellow border while editing, read-only text stays readable -->
     <style name="Fs.TextInputLayout.Profile" parent="Fs.TextInputLayout">
+        <item name="android:tag">skin:til_edit</item>
         <item name="boxStrokeColor">@color/fs_stroke_edit</item>
     </style>
     <style name="Fs.TextInputLayout.Dropdown.Profile" parent="Fs.TextInputLayout.Dropdown">
+        <item name="android:tag">skin:til_edit</item>
         <item name="boxStrokeColor">@color/fs_stroke_edit</item>
     </style>
     <style name="Fs.EditText.Profile" parent="Fs.EditText">

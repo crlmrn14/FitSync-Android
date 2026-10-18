@@ -1,6 +1,7 @@
 package com.example.fitsync.ui.membership;
 
 import android.app.Activity;
+import com.example.fitsync.theme.AppSkin;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -175,9 +176,9 @@ public class MembershipConfirmActivity extends AppCompatActivity {
         }
 
         String channel = confirmViewModel.getSelectedChannel();
-        holder.gcashCard.setBackgroundResource(CHANNEL_GCASH.equals(channel)
+        AppSkin.setBackground(holder.gcashCard, CHANNEL_GCASH.equals(channel)
                 ? R.drawable.bg_fs_card_selected : R.drawable.bg_fs_card);
-        holder.mayaCard.setBackgroundResource(CHANNEL_MAYA.equals(channel)
+        AppSkin.setBackground(holder.mayaCard, CHANNEL_MAYA.equals(channel)
                 ? R.drawable.bg_fs_card_selected : R.drawable.bg_fs_card);
 
         String block = blockingMessage(userState, user);

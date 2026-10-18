@@ -33,7 +33,8 @@
             android:elevation="6dp"
             android:padding="16dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_scan" />
+            android:src="@drawable/ic_scan"
+            android:tag="skin:bg_scan_fab" />
     </FrameLayout>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView

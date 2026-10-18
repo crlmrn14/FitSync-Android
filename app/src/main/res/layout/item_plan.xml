@@ -8,7 +8,8 @@
     android:clickable="true"
     android:focusable="true"
     android:orientation="vertical"
-    android:padding="18dp">
+    android:padding="18dp"
+    android:tag="skin:bg_fs_card">
 
     <TextView
         android:id="@+id/planDurationText"

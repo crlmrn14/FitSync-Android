@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- marks a view that the member-app theme has already recoloured -->
+    <item name="fs_skinned" type="id" />
+</resources>

@@ -12,6 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.example.fitsync.R;
+import com.example.fitsync.theme.AppSkin;
 
 /**
  * Modern biometric face scanner overlay featuring a portrait-oriented face oval aperture,
@@ -46,7 +47,7 @@ public class FaceOverlayView extends View {
         // Main yellow ring around face oval
         mainRingPaint.setStyle(Paint.Style.STROKE);
         mainRingPaint.setStrokeWidth(3.5f * density);
-        int yellow = ContextCompat.getColor(context, R.color.fs_yellow);
+        int yellow = AppSkin.color(context, R.color.fs_yellow);
         mainRingPaint.setColor(yellow);
 
         // Outer translucent glow ring

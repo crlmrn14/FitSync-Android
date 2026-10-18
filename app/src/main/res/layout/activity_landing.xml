@@ -76,7 +76,8 @@
                 android:layout_height="66dp"
                 android:importantForAccessibility="no"
                 android:scaleType="centerCrop"
-                android:src="@drawable/bg_tape" />
+                android:src="@drawable/bg_tape"
+                android:tag="skin:bg_tape" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/createAccountButton"

@@ -65,7 +65,8 @@
             android:layout_marginTop="22dp"
             android:background="@drawable/bg_fs_card"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="18dp"
+            android:tag="skin:bg_fs_card">
 
             <TextView
                 style="@style/Fs.Label"
@@ -120,7 +121,8 @@
             android:layout_marginTop="14dp"
             android:background="@drawable/bg_fs_card"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="18dp"
+            android:tag="skin:bg_fs_card">
 
             <TextView
                 style="@style/Fs.Label"
@@ -218,7 +220,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="66dp"
                     android:background="@drawable/bg_tape_home"
-                    android:contentDescription="@string/home_no_visit" />
+                    android:contentDescription="@string/home_no_visit"
+                    android:tag="skin:bg_tape_home" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/scheduleVisitButton"
@@ -251,7 +254,8 @@
                 android:paddingTop="16dp"
                 android:paddingEnd="18dp"
                 android:paddingBottom="16dp"
-                android:textSize="26sp" />
+                android:textSize="26sp"
+                android:tag="skin:bg_upcoming" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/cancelUpcomingButton"
@@ -341,7 +345,8 @@
             android:clickable="true"
             android:focusable="true"
             android:orientation="vertical"
-            android:padding="18dp">
+            android:padding="18dp"
+            android:tag="skin:bg_fs_card">
 
             <TextView
                 style="@style/Fs.Display"

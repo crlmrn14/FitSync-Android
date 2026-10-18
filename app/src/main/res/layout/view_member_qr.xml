@@ -27,7 +27,8 @@
             android:gravity="center_horizontal"
             android:orientation="vertical"
             android:padding="18dp"
-            android:visibility="gone">
+            android:visibility="gone"
+            android:tag="skin:bg_ticket">
 
             <TextView
                 android:id="@+id/qrStatusText"
@@ -74,7 +75,8 @@
             android:paddingTop="16dp"
             android:paddingEnd="18dp"
             android:paddingBottom="16dp"
-            android:visibility="gone">
+            android:visibility="gone"
+            android:tag="skin:bg_qr_locked">
 
             <TextView
                 android:id="@+id/qrLockedTitle"

@@ -41,7 +41,8 @@
                 android:layout_marginTop="18dp"
                 android:background="@drawable/bg_fs_card"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:padding="18dp"
+                android:tag="skin:bg_fs_card">
 
                 <TextView
                     style="@style/Fs.Label"

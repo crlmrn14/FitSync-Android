@@ -1,6 +1,7 @@
 package com.example.fitsync.ui.home;
 
 import android.os.Bundle;
+import com.example.fitsync.theme.AppSkin;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -100,10 +101,10 @@ public class ScheduleFragment extends Fragment {
         String date = viewModel.getSelectedDate().getValue();
         String time = viewModel.getSelectedTime().getValue();
         boolean saving = Boolean.TRUE.equals(viewModel.isSaving().getValue());
-        int muted  = ContextCompat.getColor(requireContext(), R.color.fs_muted);
-        int yellow = ContextCompat.getColor(requireContext(), R.color.fs_yellow);
-        int red    = ContextCompat.getColor(requireContext(), R.color.fs_red);
-        int text   = ContextCompat.getColor(requireContext(), R.color.fs_text);
+        int muted  = AppSkin.color(requireContext(), R.color.fs_muted);
+        int yellow = AppSkin.color(requireContext(), R.color.fs_yellow);
+        int red    = AppSkin.color(requireContext(), R.color.fs_red);
+        int text   = AppSkin.color(requireContext(), R.color.fs_text);
 
         selectDateButton.setText(date == null ? "Select date" : VisitTime.readableDate(date));
         selectDateButton.setTextColor(date == null ? muted : yellow);

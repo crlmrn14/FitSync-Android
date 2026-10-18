@@ -1,6 +1,7 @@
 package com.example.fitsync.ui.gym;
 
 import android.content.ActivityNotFoundException;
+import com.example.fitsync.theme.AppSkin;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -95,7 +96,7 @@ public class GymDetailsActivity extends AppCompatActivity {
         boolean hasPhone = !info.phone.isEmpty();
         phoneText.setText(hasPhone ? info.phone : getString(R.string.gym_contact_missing));
         phoneText.setClickable(hasPhone);
-        phoneText.setTextColor(getColor(hasPhone ? R.color.fs_yellow : R.color.fs_muted));
+        phoneText.setTextColor(AppSkin.color(this, hasPhone ? R.color.fs_yellow : R.color.fs_muted));
 
         setList(equipmentText, info.equipment, R.string.gym_equipment_missing);
         setList(amenitiesText, info.amenities, R.string.gym_amenities_missing);
@@ -103,7 +104,7 @@ public class GymDetailsActivity extends AppCompatActivity {
 
         boolean hasAddress = !info.address.isEmpty();
         addressText.setText(hasAddress ? info.address : getString(R.string.gym_address_missing));
-        addressText.setTextColor(getColor(hasAddress ? R.color.fs_text : R.color.fs_muted));
+        addressText.setTextColor(AppSkin.color(this, hasAddress ? R.color.fs_text : R.color.fs_muted));
         boolean canMap = info.hasCoordinates() || hasAddress;
         openMapButton.setVisibility(canMap ? View.VISIBLE : View.GONE);
         mapMissingText.setVisibility(canMap ? View.GONE : View.VISIBLE);
@@ -128,7 +129,7 @@ public class GymDetailsActivity extends AppCompatActivity {
             text.append("• ").append(item);
         }
         view.setText(has ? text.toString() : getString(missingRes));
-        view.setTextColor(getColor(has ? R.color.fs_text : R.color.fs_muted));
+        view.setTextColor(AppSkin.color(this, has ? R.color.fs_text : R.color.fs_muted));
     }
 
     private void dial() {

@@ -1,6 +1,7 @@
 package com.example.fitsync.ui.membership;
 
 import android.content.Context;
+import com.example.fitsync.theme.AppSkin;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -109,7 +110,7 @@ public class MembershipPurchaseActivity extends AppCompatActivity {
                 View row = inflater.inflate(R.layout.item_plan, holder.container, false);
                 PlanAdapter.bind(row, plan);
                 boolean selected = plan.getId().equals(selectedPlanId);
-                row.setBackgroundResource(selected ? R.drawable.bg_fs_card_selected : R.drawable.bg_fs_card);
+                AppSkin.setBackground(row, selected ? R.drawable.bg_fs_card_selected : R.drawable.bg_fs_card);
                 ((TextView) row.findViewById(R.id.planActionText))
                         .setText(selected ? R.string.buy_is_selected : R.string.buy_tap_to_select);
                 android.widget.LinearLayout.LayoutParams lp =

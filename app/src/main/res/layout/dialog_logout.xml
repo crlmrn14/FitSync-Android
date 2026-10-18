@@ -4,7 +4,8 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_dialog"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="24dp"
+    android:tag="skin:bg_dialog">
 
     <!-- Header / Title -->
     <LinearLayout

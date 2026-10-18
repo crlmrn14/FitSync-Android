@@ -1,6 +1,7 @@
 package com.example.fitsync.ui.auth;
 
 import android.content.Intent;
+import com.example.fitsync.theme.AppSkin;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.Editable;
@@ -150,13 +151,13 @@ public class LoginActivity extends AppCompatActivity {
         }
         // Not enrolled on this phone: the camera is never opened.
         if (!FaceVault.isEnrolled(this, email)) {
-            new MaterialAlertDialogBuilder(this)
+            AppSkin.show(new MaterialAlertDialogBuilder(this)
                     .setMessage(R.string.face_login_not_enrolled)
                     .setPositiveButton(android.R.string.ok, null)
-                    .show();
+                    .create());
             return;
         }
-        new MaterialAlertDialogBuilder(this)
+        AppSkin.show(new MaterialAlertDialogBuilder(this)
                 .setMessage(R.string.face_login_confirm)
                 .setPositiveButton(R.string.face_login_proceed, (d, w) -> {
                     Intent intent = new Intent(this, FaceScanLoginActivity.class);
@@ -164,7 +165,7 @@ public class LoginActivity extends AppCompatActivity {
                     faceScan.launch(intent);
                 })
                 .setNegativeButton(R.string.face_login_cancel, null)
-                .show();
+                .create());
     }
 
     private void showFieldError(TextView errorTextView, String message) {

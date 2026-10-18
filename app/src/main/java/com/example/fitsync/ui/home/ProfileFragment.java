@@ -1,6 +1,7 @@
 package com.example.fitsync.ui.home;
 
 import android.content.Intent;
+import com.example.fitsync.theme.AppSkin;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -86,7 +87,7 @@ public class ProfileFragment extends Fragment {
             requireActivity().finish();
         });
 
-        dialog.show();
+        AppSkin.show(dialog);
     }
 
     @Override

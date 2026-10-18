@@ -14,7 +14,8 @@
         android:layout_height="wrap_content"
         android:background="@drawable/bg_stamp_red"
         android:text="@string/mock_test_mode"
-        android:textColor="@color/fs_red" />
+        android:textColor="@color/fs_red"
+        android:tag="skin:bg_stamp_red" />
 
     <TextView
         android:id="@+id/mockChannelText"

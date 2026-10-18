@@ -1,6 +1,7 @@
 package com.example.fitsync.ui.home;
 
 import android.content.Intent;
+import com.example.fitsync.theme.AppSkin;
 import android.graphics.Paint;
 import android.os.Bundle;
 import android.os.Handler;
@@ -133,7 +134,7 @@ public class HomeFragment extends Fragment {
             String first = user.getFirstName() == null ? "" : user.getFirstName();
             SpannableString text = new SpannableString("Welcome back,\n" + first);
             int start = "Welcome back,\n".length();
-            text.setSpan(new ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.fs_yellow)),
+            text.setSpan(new ForegroundColorSpan(AppSkin.color(requireContext(), R.color.fs_yellow)),
                     start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             welcomeText.setText(text);
             renderMembership(user);
@@ -215,7 +216,7 @@ public class HomeFragment extends Fragment {
             levelName = R.string.occ_low;
             colorRes = R.color.fs_text;
         }
-        int color = ContextCompat.getColor(requireContext(), colorRes);
+        int color = AppSkin.color(requireContext(), colorRes);
         occupancyRing.setIndicatorColor(color);
         occupancyRing.setProgressCompat(d.percent, true);
         occupancyCountText.setText(getString(R.string.occ_count, d.count, d.capacity));
@@ -443,11 +444,9 @@ public class HomeFragment extends Fragment {
             boolean cancelled = VisitRepository.STATUS_CANCELLED.equals(visit.getStatus());
             TextView timeText = row.findViewById(R.id.visitTimeText);
             TextView statusText = row.findViewById(R.id.visitStatusText);
-            statusText.setBackgroundResource(cancelled ? R.drawable.bg_stamp_red : R.drawable.bg_stamp);
-            statusText.setTextColor(ContextCompat.getColor(requireContext(),
-                    cancelled ? R.color.fs_red : R.color.fs_yellow));
-            timeText.setTextColor(ContextCompat.getColor(requireContext(),
-                    cancelled ? R.color.fs_muted : R.color.fs_text));
+            AppSkin.setBackground(statusText, cancelled ? R.drawable.bg_stamp_red : R.drawable.bg_stamp);
+            statusText.setTextColor(AppSkin.color(requireContext(), cancelled ? R.color.fs_red : R.color.fs_yellow));
+            timeText.setTextColor(AppSkin.color(requireContext(), cancelled ? R.color.fs_muted : R.color.fs_text));
             timeText.setPaintFlags(cancelled
                     ? timeText.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG
                     : timeText.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
@@ -463,12 +462,12 @@ public class HomeFragment extends Fragment {
     }
 
     private void confirmCancel(Visit visit) {
-        new AlertDialog.Builder(requireContext())
+        AppSkin.show(new AlertDialog.Builder(requireContext())
                 .setTitle("Cancel visit")
                 .setMessage("Cancel your visit on " + VisitTime.readableDate(visit.getDate())
                         + " at " + VisitTime.readableTime(visit.getTime()) + "?")
                 .setPositiveButton("Cancel visit", (d, w) -> visitViewModel.cancelVisit(visit))
                 .setNegativeButton("Keep it", null)
-                .show();
+                .create());
     }
 }

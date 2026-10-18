@@ -23,7 +23,8 @@
             android:paddingTop="20dp"
             android:paddingEnd="28dp"
             android:paddingBottom="28dp"
-            android:rotation="-1.5">
+            android:rotation="-1.5"
+            android:tag="skin:bg_pass_card">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -94,7 +95,8 @@
                 android:layout_marginTop="14dp"
                 android:importantForAccessibility="no"
                 android:scaleType="fitStart"
-                android:src="@drawable/bg_barcode" />
+                android:src="@drawable/bg_barcode"
+                android:tag="skin:bg_barcode" />
         </LinearLayout>
 
         <include layout="@layout/view_member_qr" />
