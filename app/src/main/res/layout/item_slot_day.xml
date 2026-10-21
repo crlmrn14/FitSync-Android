@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One day button of the day strip (selected = yellow). Filled from ScheduleFragment. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:background="@drawable/bg_mode_tab"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
+    android:minHeight="56dp"
+    android:orientation="vertical"
+    android:tag="skin:bg_mode_tab">
+
+    <TextView
+        android:id="@+id/dayNameText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/chivomono_regular"
+        android:letterSpacing="0.18"
+        android:textColor="@color/fs_mode_tab_text"
+        android:textSize="9sp" />
+
+    <TextView
+        android:id="@+id/dayNumberText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:fontFamily="@font/chivomono_semibold"
+        android:textColor="@color/fs_text"
+        android:textSize="16sp" />
+</LinearLayout>

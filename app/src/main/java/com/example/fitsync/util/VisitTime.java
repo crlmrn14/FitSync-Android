@@ -61,6 +61,64 @@ public class VisitTime {
         return calendar.getTimeInMillis();
     }
 
+    private static final String[] WEEKDAYS = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
+    private static final String[] MONTHS = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+
+    /** Today as "yyyy-MM-dd" (device local time). */
+    public static String todayIso() {
+        return isoPlusDays(0);
+    }
+
+    /** Today + days as "yyyy-MM-dd" (device local time). */
+    public static String isoPlusDays(int days) {
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DAY_OF_MONTH, days);
+        return String.format(Locale.US, "%04d-%02d-%02d",
+                c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH));
+    }
+
+    /** "2026-10-22" -> Calendar.DAY_OF_WEEK (1 = Sunday ... 7 = Saturday). */
+    public static int dayOfWeek(String isoDate) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(toMillis(isoDate, "12:00"));
+        return c.get(Calendar.DAY_OF_WEEK);
+    }
+
+    /** "2026-10-22" -> "THU". */
+    public static String weekdayShort(String isoDate) {
+        return WEEKDAYS[dayOfWeek(isoDate) - 1];
+    }
+
+    /** "2026-10-05" -> "5". */
+    public static String dayOfMonth(String isoDate) {
+        return String.valueOf(Integer.parseInt(isoDate.substring(8, 10)));
+    }
+
+    /** "2026-10-22" -> "Thu, 22 Oct 2026". */
+    public static String reviewDate(String isoDate) {
+        String weekday = weekdayShort(isoDate);
+        return weekday.charAt(0) + weekday.substring(1).toLowerCase(Locale.US)
+                + ", " + Integer.parseInt(isoDate.substring(8, 10))
+                + " " + MONTHS[Integer.parseInt(isoDate.substring(5, 7)) - 1]
+                + " " + isoDate.substring(0, 4);
+    }
+
+    /** "15:30" -> 15. */
+    public static int hourOf(String time) {
+        return Integer.parseInt(time.substring(0, 2));
+    }
+
+    /** "15:30" -> 30. */
+    public static int minuteOf(String time) {
+        return Integer.parseInt(time.substring(3, 5));
+    }
+
+    /** Clock-wheel values (hour 1..12, minute, AM/PM) -> "HH:mm" (24-hour). */
+    public static String from12h(int hour12, int minute, boolean pm) {
+        return timeKey((hour12 % 12) + (pm ? 12 : 0), minute);
+    }
+
     /** "2026-10-15" -> "October 15, 2026". */
     public static String readableDate(String iso) {
         return DateHelper.isoToReadable(iso);

@@ -42,12 +42,7 @@
     <string name="home_no_history">No previous visits</string>
     <string name="home_cancel_visit">Cancel this visit</string>
 
-    <!-- Book -->
-    <string name="book_title_a">Book a</string>
-    <string name="book_title_b">Visit</string>
-    <string name="book_date">Date</string>
-    <string name="book_time">Time</string>
-    <string name="book_review">Review</string>
+    <!-- Book (the Schedule screen texts are in fs_strings_schedule.xml) -->
     <string name="book_confirm">Confirm visit</string>
 
     <!-- Pass -->
