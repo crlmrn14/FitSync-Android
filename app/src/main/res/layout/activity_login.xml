@@ -253,6 +253,21 @@
                 android:textSize="11sp"
                 android:visibility="gone" />
 
+            <TextView
+                android:id="@+id/forgotPasswordLink"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="@font/chivomono_regular"
+                android:letterSpacing="0.18"
+                android:paddingVertical="10dp"
+                android:text="@string/login_forgot_password"
+                android:textAllCaps="true"
+                android:textColor="@color/fs_yellow"
+                android:textSize="11sp" />
+
             <!-- Login button on hazard tape -->
             <FrameLayout
                 android:layout_width="match_parent"

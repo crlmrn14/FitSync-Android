@@ -1,0 +1,25 @@
+%% Firestore organization observed in source. Types describe values passed/read, not enforced schema.
+flowchart TD
+    U["users/{uid}\nVerified: Android creates and reads; PHP admin reads/writes\nmemberId:string; firstName:string; lastName:string; email:string\nphone:string; birthdate:string; gender:string; region/province/city/barangay:string\nrole:string; accountStatus:string; createdAt:number (ms)\nupdatedAt:number (ms); membershipType:string; membershipExp:string\nmembershipRequestStatus:string; membershipRequestPlan:string\nphotoUrl:string; faceConsent:boolean; inside:boolean (PHP)"]
+    RQ["requests/{code}\nVerified: app writes; PHP reads/updates\nuid:string; plan:string; rateId:string; status:string\ncreatedAt:number (ms); source:string; mock:boolean\nmethod:string; channel:string; ref:string; amountShown:number\nAdmin may add checkedIn:boolean, paidAt/cancelledAt etc. (conditional)"]
+    V["visits/{visitId}\nVerified: Android and PHP both use collection\nAndroid ID = {uid}_{yyyy-MM-dd}_{HHmm}; userId:string, date:string, time:string\nscheduledAt:number (ms), status:string, createdAt:number (ms), updatedAt:number (ms)\nPHP normalizes to member-code view; some PHP-created documents use mid/slot/st/status"]
+    RA["rates/{rateId}\nVerified: PHP manages; Android reads cat == Gym\ncat:string; name:string; days:number; price:number; desc:string; ord:number\nWalk-in rates can include mins:number"]
+    PAY["payments/{paymentId}\nVerified: PHP writes and manages\nno:string; at:number (epoch seconds); uid/member identity:string\npayer:string; item:string; cat:string; rate_id:string; amount:number\nmethod:string; channel:string; ref:string; status:string; mock:boolean/number\nreq:string optional"]
+    SET["settings/{documentId}\nVerified documents include gymInfo, occupancy, gym, theme, appTheme\ngymInfo fields: name/address/phone/hoursWeekdays/hoursWeekend:string\nlatitude/longitude:number; photos/equipment/amenities/coaches:array<string>\noccupancy: members:number, memberCloseTs:number, walkinPaused:number, walkinEnds:array<number>, cap:number, day:string\ngym: open:boolean, cap:number, hours:string (PHP legacy admin path)\nappTheme/theme: dynamic map fields; exact full shape omitted"]
+    CI["checkins/{generatedId}\nVerified PHP check-in records\nmid:string member code; in:number; out:number optional; inside:boolean?\nwalk:boolean optional; auto:boolean optional; other source/type fields vary"]
+    WI["walkins/{walkinId}\nVerified PHP operations\nDynamic fields include status:string, created:number, name:string, price:number, method:string\nstarted/ended/t0:number, reason:string; optional member/group/payment data"]
+    NT["notices/{generatedId}\nVerified PHP announcement log\ntype:string; body:string; to:string; count:number; at:number; by:string"]
+    N["notifications/{memberId}/items/{generatedId}\nVerified Firestore subcollection via wrapper mapping\ntype:string; body:string; at:number; read:boolean"]
+    AU["audit/{generatedId}\nVerified PHP audit log; variable action/target/details fields"]
+    F["faces/{memberId}\nVerified PHP face enrollment\nconsent:boolean; consent_at:number; consent_by:string; d:stored template (type not reliably established)"]
+    T["trusted/{hash}\nVerified PHP admin trust record\nemail:string; exp:number; at:number; ip:string"]
+    QR["walkqr/FS-WALKIN\nVerified PHP writes document\nlabel:string; ord:number"]
+    AUTH["Firebase Authentication\nUID is used as users document ID; credentials are not Firestore fields"]
+    AUTH -. "UID identity mapping; not FK" .-> U
+    U -. "request.uid / PHP resolution" .-> RQ
+    RA -. "rateId and plan name copied into request" .-> RQ
+    U -. "userId (Android) or resolved mid (PHP)" .-> V
+    U -. "uid/member code association; conditional" .-> PAY
+    RA -. "rate_id" .-> PAY
+    U -. "mid member code" .-> CI
+    U -. "memberId used as parent document ID" .-> N

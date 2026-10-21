@@ -109,6 +109,11 @@ public class LoginActivity extends AppCompatActivity {
             viewModel.login(typedEmail, typedPassword);
         });
         faceLoginButton.setOnClickListener(v -> startFaceLogin());
+        findViewById(R.id.forgotPasswordLink).setOnClickListener(v -> {
+            Intent intent = new Intent(this, ForgotPasswordActivity.class);
+            intent.putExtra(ForgotPasswordActivity.EXTRA_EMAIL, emailInput.getText().toString().trim());
+            startActivity(intent);
+        });
         registerLink.setOnClickListener(v ->
                 startActivity(new Intent(this, RegisterActivity.class)));
 

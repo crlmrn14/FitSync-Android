@@ -188,6 +188,23 @@ public class AuthRepository {
                 .addOnFailureListener(e -> callback.onError(readableError(e)));
     }
 
+    // ------------------------------------------------------------------ forgot password
+
+    /**
+     * Sends Firebase's password reset email. The link opens Firebase's page where the member sets a NEW password.
+     * "No account with this email" is reported as success on purpose, so the screen never reveals who is registered.
+     */
+    public void sendPasswordReset(String email, ResultCallback callback) {
+        auth.sendPasswordResetEmail(email)
+                .addOnSuccessListener(unused -> callback.onSuccess())
+                .addOnFailureListener(e -> {
+                    boolean noAccount = e instanceof FirebaseAuthInvalidUserException
+                            && !"ERROR_USER_DISABLED".equals(((FirebaseAuthInvalidUserException) e).getErrorCode());
+                    if (noAccount) callback.onSuccess();
+                    else callback.onError(readableError(e));
+                });
+    }
+
     /** Turns a Firebase exception into a short message a member can understand. */
     static String readableError(Exception e) {
         if (e instanceof FirebaseTooManyRequestsException) return MSG_TOO_MANY_REQUESTS;
