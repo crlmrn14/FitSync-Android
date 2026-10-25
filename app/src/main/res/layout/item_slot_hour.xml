@@ -1,38 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One row of "Other hours": the hour range and how many are booked. Filled from ScheduleFragment. -->
+<!-- One tile of "Other hours": hour, booked count and a thin fill bar. Filled from ScheduleFragment. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:foreground="?attr/selectableItemBackground"
-    android:orientation="vertical">
+    android:background="@drawable/bg_vs_hour"
+    android:orientation="vertical"
+    android:paddingStart="12dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="10dp"
+    android:tag="skin:bg_vs_hour">
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1.5dp"
-        android:background="@color/fs_line" />
+    <TextView
+        android:id="@+id/hourLabelText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/schibstedgrotesk_semibold"
+        android:textColor="@color/fs_text"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/hourCountText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:fontFamily="@font/chivomono_regular"
+        android:textColor="@color/fs_muted"
+        android:textSize="12sp" />
 
     <LinearLayout
+        android:id="@+id/hourTrack"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:minHeight="38dp"
-        android:orientation="horizontal">
+        android:layout_height="3dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_vs_track"
+        android:clipToOutline="true"
+        android:orientation="horizontal"
+        android:tag="skin:bg_vs_track">
 
-        <TextView
-            android:id="@+id/hourLabelText"
+        <View
+            android:id="@+id/hourFill"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:fontFamily="@font/chivomono_regular"
-            android:textColor="@color/fs_text"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/hourCountText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/chivomono_regular"
-            android:textColor="@color/fs_muted"
-            android:textSize="13sp" />
+            android:layout_height="match_parent"
+            android:layout_weight="0"
+            android:background="@color/fs_yellow" />
     </LinearLayout>
 </LinearLayout>

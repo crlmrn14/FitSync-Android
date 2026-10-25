@@ -48,6 +48,9 @@ public class VisitRepository {
     private static final int RESULT_OK = 0;
     private static final int RESULT_DUPLICATE = 1;
     private static final int RESULT_FULL = 2;
+    private static final int RESULT_INVALID = 3;
+    private static final int RESULT_NOT_FOUND = 4;
+    private static final int RESULT_PASSED = 5;
 
     private final FirebaseAuth auth = FirebaseAuth.getInstance();
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
@@ -121,6 +124,118 @@ public class VisitRepository {
         }).addOnFailureListener(e -> callback.onError(friendly(e, "Could not schedule the visit.")));
     }
 
+    /** Moves an existing visit and updates both affected slot counters atomically. */
+    public void rescheduleVisit(String visitId, String newDate, String newTime, ResultCallback callback) {
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null) {
+            callback.onError("Not logged in.");
+            return;
+        }
+        final int newHour;
+        try {
+            newHour = VisitTime.hourOf(newTime);
+            VisitTime.minuteOf(newTime);
+        } catch (RuntimeException e) {
+            callback.onError("Please choose a valid date and time.");
+            return;
+        }
+        if (!VisitSlots.isOpenHour(newDate, newHour)) {
+            callback.onError("The gym is closed at that time. Open " + VisitSlots.hoursText(newDate) + ".");
+            return;
+        }
+        final long newScheduledAt;
+        try {
+            newScheduledAt = VisitTime.toMillis(newDate, newTime);
+        } catch (RuntimeException e) {
+            callback.onError("Please choose a valid date and time.");
+            return;
+        }
+        if (newScheduledAt <= System.currentTimeMillis()) {
+            callback.onError("That date and time has already passed. Please pick a future time.");
+            return;
+        }
+
+        String uid = user.getUid();
+        String newSlotKey = VisitSlots.slotKey(newDate, newHour);
+        DocumentReference oldVisitRef = visitsRef.document(visitId);
+        DocumentReference newVisitRef = visitsRef.document(uid + "_" + newSlotKey);
+        DocumentReference newSlotRef = slotsRef.document(newSlotKey);
+        long now = System.currentTimeMillis();
+
+        db.runTransaction(transaction -> {
+            // Firestore requires all reads before any writes. The old slot key comes from the visit.
+            DocumentSnapshot oldVisit = transaction.get(oldVisitRef);
+            String oldSlotKey = oldVisit.getString("slotKey");
+            DocumentReference oldSlotRef = oldSlotKey == null ? null : slotsRef.document(oldSlotKey);
+            DocumentSnapshot oldSlot = oldSlotRef == null ? null : transaction.get(oldSlotRef);
+            DocumentSnapshot newVisit = transaction.get(newVisitRef);
+            DocumentSnapshot newSlot = transaction.get(newSlotRef);
+
+            if (!oldVisit.exists() || !uid.equals(oldVisit.getString("userId"))
+                    || !STATUS_SCHEDULED.equals(oldVisit.getString("status"))) {
+                return RESULT_NOT_FOUND;
+            }
+            if (oldSlotKey == null) return RESULT_INVALID;
+            if (newScheduledAt <= System.currentTimeMillis()) return RESULT_PASSED;
+
+            boolean sameSlot = oldSlotKey.equals(newSlotKey);
+            if (sameSlot) {
+                Map<String, Object> changes = new HashMap<>();
+                changes.put("time", newTime);
+                changes.put("scheduledAt", newScheduledAt);
+                changes.put("updatedAt", now);
+                transaction.update(oldVisitRef, changes);
+                return RESULT_OK;
+            }
+
+            if (newVisit.exists() && !STATUS_CANCELLED.equals(newVisit.getString("status"))) {
+                return RESULT_DUPLICATE;
+            }
+            Long storedNewCount = newSlot.getLong("count");
+            int newCount = storedNewCount == null ? 0 : Math.max(0, storedNewCount.intValue());
+            if (newCount >= VisitSlots.CAPACITY) return RESULT_FULL;
+
+            Map<String, Object> oldChanges = new HashMap<>();
+            oldChanges.put("status", STATUS_CANCELLED);
+            oldChanges.put("updatedAt", now);
+            transaction.update(oldVisitRef, oldChanges);
+
+            Long storedOldCount = oldSlot.getLong("count");
+            Map<String, Object> oldSlotChanges = new HashMap<>();
+            oldSlotChanges.put("count", Math.max(0, (storedOldCount == null ? 0 : storedOldCount.intValue()) - 1));
+            oldSlotChanges.put("updatedAt", now);
+            if (oldSlot != null && oldSlot.exists()) transaction.update(oldSlotRef, oldSlotChanges);
+
+            Map<String, Object> newSlotData = new HashMap<>();
+            newSlotData.put("date", newDate);
+            newSlotData.put("hour", newHour);
+            newSlotData.put("count", newCount + 1);
+            newSlotData.put("updatedAt", now);
+            transaction.set(newSlotRef, newSlotData, SetOptions.merge());
+
+            Map<String, Object> movedVisit = new HashMap<>();
+            movedVisit.put("userId", uid);
+            movedVisit.put("date", newDate);
+            movedVisit.put("time", newTime);
+            movedVisit.put("scheduledAt", newScheduledAt);
+            movedVisit.put("slotKey", newSlotKey);
+            movedVisit.put("slotHour", newHour);
+            movedVisit.put("status", STATUS_SCHEDULED);
+            Long previousCreatedAt = newVisit.exists() ? newVisit.getLong("createdAt") : null;
+            movedVisit.put("createdAt", previousCreatedAt == null ? now : previousCreatedAt);
+            movedVisit.put("updatedAt", now);
+            transaction.set(newVisitRef, movedVisit);
+            return RESULT_OK;
+        }).addOnSuccessListener(result -> {
+            if (result == RESULT_OK) callback.onSuccess();
+            else if (result == RESULT_FULL) callback.onError(MSG_SLOT_FULL);
+            else if (result == RESULT_DUPLICATE) callback.onError("You already have a visit scheduled in that hour.");
+            else if (result == RESULT_NOT_FOUND) callback.onError("That scheduled visit is no longer available.");
+            else if (result == RESULT_PASSED) callback.onError("That date and time has already passed. Please pick a future time.");
+            else callback.onError("That visit cannot be rescheduled because its slot information is missing.");
+        }).addOnFailureListener(e -> callback.onError(friendly(e, "Could not reschedule the visit.")));
+    }
+
     /**
      * Cancelling never deletes: it only changes the status to "cancelled" and gives the place back
      * to the hourly slot (same transaction). Visits made before slots existed have no slotKey, so
@@ -188,16 +303,21 @@ public class VisitRepository {
         });
     }
 
-    /** Only the logged-in user's visits (filtered by uid). */
-    public void loadMyVisits(VisitsCallback callback) {
+    /** Live visits for the logged-in user. Remove this listener when its owner is cleared. */
+    public ListenerRegistration listenMyVisits(VisitsCallback callback) {
         FirebaseUser user = auth.getCurrentUser();
         if (user == null) {
             callback.onError("Not logged in.");
-            return;
+            return null;
         }
-        visitsRef.whereEqualTo("userId", user.getUid()).get()
-                .addOnSuccessListener(snapshot -> callback.onLoaded(snapshot.toObjects(Visit.class)))
-                .addOnFailureListener(e -> callback.onError(friendly(e, "Could not load visits.")));
+        return visitsRef.whereEqualTo("userId", user.getUid())
+                .addSnapshotListener((snapshot, error) -> {
+                    if (error != null) {
+                        callback.onError(friendly(error, "Could not load visits."));
+                    } else if (snapshot != null) {
+                        callback.onLoaded(snapshot.toObjects(Visit.class));
+                    }
+                });
     }
 
     private String friendly(Exception e, String fallback) {

@@ -80,6 +80,7 @@ public class ProfileFragment extends Fragment {
         cancelButton.setOnClickListener(v -> dialog.dismiss());
         continueButton.setOnClickListener(v -> {
             dialog.dismiss();
+            new ViewModelProvider(requireActivity()).get(VisitViewModel.class).stopLiveUpdates();
             viewModel.logout();
             Intent intent = new Intent(requireContext(), LandingActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

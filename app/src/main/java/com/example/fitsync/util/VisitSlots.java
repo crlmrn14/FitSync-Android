@@ -22,7 +22,7 @@ public final class VisitSlots {
     /** From this many booked the slot is shown as "filling up" (80%). */
     public static final int NEARLY_FULL_AT = 32;
     /** How many days (starting today) the member can book ahead. */
-    public static final int BOOKING_DAYS = 5;
+    public static final int BOOKING_DAYS = 14;
 
     // Opening hours, same as the Gym Details defaults (gym_default_weekdays / gym_default_weekend).
     // The first bookable hour is OPEN, the last one is CLOSE - 1 (CLOSE itself is closing time).
@@ -141,9 +141,7 @@ public final class VisitSlots {
         int last = closeHour(isoDate) * 60 - 1;
         if (!isoDate.equals(VisitTime.todayIso())) return minutesToTime(open);
 
-        Calendar now = Calendar.getInstance();
-        now.setTimeInMillis(nowMillis);
-        int minutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+        int minutes = VisitTime.currentMinutesOfDay(nowMillis);
         int next = (minutes / 5 + 1) * 5;
         return minutesToTime(Math.max(open, Math.min(last, next)));
     }

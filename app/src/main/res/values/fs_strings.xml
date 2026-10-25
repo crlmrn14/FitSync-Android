@@ -41,6 +41,7 @@
     <string name="home_log">Visit log</string>
     <string name="home_no_history">No previous visits</string>
     <string name="home_cancel_visit">Cancel this visit</string>
+    <string name="home_change_visit">Change this visit</string>
 
     <!-- Book (the Schedule screen texts are in fs_strings_schedule.xml) -->
     <string name="book_confirm">Confirm visit</string>

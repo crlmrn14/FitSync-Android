@@ -13,6 +13,7 @@ import java.util.TimeZone;
  * The Material date picker works in UTC, so picker values are converted here.
  */
 public class VisitTime {
+    private static final TimeZone MANILA = TimeZone.getTimeZone("Asia/Manila");
 
     private static SimpleDateFormat utcFormat(String pattern) {
         SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.US);
@@ -21,9 +22,9 @@ public class VisitTime {
         return format;
     }
 
-    /** Today's local calendar day as UTC midnight (the earliest day the picker allows). */
+    /** Today's Manila calendar day encoded as UTC midnight (the earliest day the picker allows). */
     public static long todayUtcMillis() {
-        Calendar local = Calendar.getInstance();
+        Calendar local = Calendar.getInstance(MANILA);
         Calendar utc = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
         utc.clear();
         utc.set(local.get(Calendar.YEAR), local.get(Calendar.MONTH), local.get(Calendar.DAY_OF_MONTH));
@@ -54,7 +55,7 @@ public class VisitTime {
     public static long toMillis(String isoDate, String time) {
         String[] d = isoDate.split("-");
         String[] t = time.split(":");
-        Calendar calendar = Calendar.getInstance();
+        Calendar calendar = Calendar.getInstance(MANILA);
         calendar.clear();
         calendar.set(Integer.parseInt(d[0]), Integer.parseInt(d[1]) - 1, Integer.parseInt(d[2]),
                 Integer.parseInt(t[0]), Integer.parseInt(t[1]), 0);
@@ -65,14 +66,14 @@ public class VisitTime {
     private static final String[] MONTHS = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
             "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
 
-    /** Today as "yyyy-MM-dd" (device local time). */
+    /** Today as "yyyy-MM-dd" in Asia/Manila. */
     public static String todayIso() {
         return isoPlusDays(0);
     }
 
-    /** Today + days as "yyyy-MM-dd" (device local time). */
+    /** Today + days as "yyyy-MM-dd" in Asia/Manila. */
     public static String isoPlusDays(int days) {
-        Calendar c = Calendar.getInstance();
+        Calendar c = Calendar.getInstance(MANILA);
         c.add(Calendar.DAY_OF_MONTH, days);
         return String.format(Locale.US, "%04d-%02d-%02d",
                 c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH));
@@ -80,9 +81,16 @@ public class VisitTime {
 
     /** "2026-10-22" -> Calendar.DAY_OF_WEEK (1 = Sunday ... 7 = Saturday). */
     public static int dayOfWeek(String isoDate) {
-        Calendar c = Calendar.getInstance();
+        Calendar c = Calendar.getInstance(MANILA);
         c.setTimeInMillis(toMillis(isoDate, "12:00"));
         return c.get(Calendar.DAY_OF_WEEK);
+    }
+
+    /** Current wall clock hour/minute in Manila, used for slot availability checks. */
+    public static int currentMinutesOfDay(long nowMillis) {
+        Calendar c = Calendar.getInstance(MANILA);
+        c.setTimeInMillis(nowMillis);
+        return c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
     }
 
     /** "2026-10-22" -> "THU". */

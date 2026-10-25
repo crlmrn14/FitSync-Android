@@ -44,6 +44,7 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 
 /**
  * Home tab: welcome, membership status, the next upcoming visit (or "No visit scheduled"),
@@ -55,6 +56,7 @@ public class HomeFragment extends Fragment {
     private LinearLayout upcomingSection;
     private TextView upcomingText;
     private Button cancelUpcomingButton;
+    private Button changeUpcomingButton;
     private TextView noVisitText;
     private Button scheduleVisitButton;
     private LinearLayout historyContainer;
@@ -107,6 +109,7 @@ public class HomeFragment extends Fragment {
         upcomingSection = view.findViewById(R.id.upcomingSection);
         upcomingText = view.findViewById(R.id.upcomingText);
         cancelUpcomingButton = view.findViewById(R.id.cancelUpcomingButton);
+        changeUpcomingButton = view.findViewById(R.id.changeUpcomingButton);
         noVisitText = view.findViewById(R.id.noVisitText);
         scheduleVisitButton = view.findViewById(R.id.scheduleVisitButton);
         historyContainer = view.findViewById(R.id.historyContainer);
@@ -125,10 +128,11 @@ public class HomeFragment extends Fragment {
         // Big date block
         TextView dayNumberText = view.findViewById(R.id.dayNumberText);
         TextView dateLabelText = view.findViewById(R.id.dateLabelText);
-        Calendar now = Calendar.getInstance();
+        Calendar now = Calendar.getInstance(TimeZone.getTimeZone("Asia/Manila"));
         dayNumberText.setText(String.format(Locale.US, "%02d", now.get(Calendar.DAY_OF_MONTH)));
-        dateLabelText.setText(new SimpleDateFormat("EEE / MMM yyyy", Locale.US)
-                .format(now.getTime()).toUpperCase(Locale.US));
+        SimpleDateFormat homeDateFormat = new SimpleDateFormat("EEE / MMM yyyy", Locale.US);
+        homeDateFormat.setTimeZone(TimeZone.getTimeZone("Asia/Manila"));
+        dateLabelText.setText(homeDateFormat.format(now.getTime()).toUpperCase(Locale.US));
 
         viewModel.getUser().observe(getViewLifecycleOwner(), user -> {
             String first = user.getFirstName() == null ? "" : user.getFirstName();
@@ -405,6 +409,7 @@ public class HomeFragment extends Fragment {
             scheduleVisitButton.setVisibility(View.VISIBLE);
             upcomingText.setVisibility(View.GONE);
             cancelUpcomingButton.setVisibility(View.GONE);
+            changeUpcomingButton.setVisibility(View.GONE);
         } else {
             noVisitText.setVisibility(View.GONE);
             scheduleVisitButton.setVisibility(View.GONE);
@@ -414,6 +419,11 @@ public class HomeFragment extends Fragment {
                     + "\n" + VisitTime.readableStatus(upcoming.getStatus()));
             cancelUpcomingButton.setVisibility(View.VISIBLE);
             cancelUpcomingButton.setOnClickListener(v -> confirmCancel(upcoming));
+            changeUpcomingButton.setVisibility(View.VISIBLE);
+            changeUpcomingButton.setOnClickListener(v -> {
+                visitViewModel.beginReschedule(upcoming);
+                ((MemberMainActivity) requireActivity()).openTab(R.id.nav_schedule);
+            });
         }
 
         historyContainer.removeAllViews();

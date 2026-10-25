@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Cancel this visit?" bottom sheet (shown in a BottomSheetDialog from ScheduleFragment) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_vs_sheet"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="20dp"
+    android:tag="skin:bg_vs_sheet">
+
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="18dp"
+        android:background="@drawable/bg_vs_grab"
+        android:tag="skin:bg_vs_grab" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/schibstedgrotesk_semibold"
+        android:letterSpacing="-0.02"
+        android:text="@string/cancel_sheet_title"
+        android:textColor="@color/fs_text"
+        android:textSize="20sp" />
+
+    <TextView
+        android:id="@+id/sheetText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="20dp"
+        android:fontFamily="@font/schibstedgrotesk_regular"
+        android:lineSpacingMultiplier="1.3"
+        android:textColor="@color/fs_muted"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sheetKeep"
+            style="@style/Vs.Button.Quiet"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_marginEnd="5dp"
+            android:layout_weight="1"
+            android:text="@string/cancel_sheet_keep" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sheetCancel"
+            style="@style/Vs.Button.Danger"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="5dp"
+            android:layout_weight="1"
+            android:text="@string/ticket_cancel" />
+    </LinearLayout>
+</LinearLayout>

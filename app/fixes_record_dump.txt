@@ -1,0 +1,38 @@
+fixes done dump:
+
+By Codex {
+
+Implemented the localhost-only cleartext policy.
+
+Files changed
+
+- AndroidManifest.xml (app/src/main/AndroidManifest.xml): removed android:usesCleartextTraffic="true" and added the network security config reference.
+- network_security_config.xml (app/src/main/res/xml/network_security_config.xml): blocks cleartext by default and permits it only for the exact host localhost.
+
+Change fs_config.xml for production
+
+The current line is:
+
+<string name="admin_base_url">http://localhost/fitsync-admin-remake3/fitsync-admin</string>
+
+Change it to this form once you have the real HTTPS address:
+
+<string name="admin_base_url">https://YOUR_REAL_HOST/fitsync-admin</string>
+
+The real host is not in the project files I found, so I can’t fill it in without guessing. Keep the actual deployed path if it differs from /fitsync-admin.
+
+Security impact
+
+Cleartext HTTP is now denied for all hosts except localhost. This prevents the app from sending its Firebase sign-in token over ordinary HTTP to a non-local host. HTTP to localhost remains permitted by design; on a phone, localhost means the phone itself. Use HTTPS for the deployed admin service.
+
+Test on a real phone
+
+1. Set admin_base_url to the actual HTTPS URL, build, and install the app.
+2. Sign in on the phone and confirm the admin-backed flow still succeeds.
+3. Confirm the request URL uses https:// in your server logs or network inspection. Avoid logging or sharing the token itself.
+4. To test the localhost exception separately, run the admin service on your development computer and use adb reverse tcp:80 tcp:80; then http://localhost/... on the phone should reach that service. Adjust the port if your local server uses a different one.
+
+}
+
+
+

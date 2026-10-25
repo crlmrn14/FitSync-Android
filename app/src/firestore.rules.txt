@@ -1,0 +1,229 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =====================================================================
+    // HELPER FUNCTIONS
+    // =====================================================================
+
+    // Email verification check
+    function isVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // Admin website check
+    function isAdminSite() {
+      return request.auth != null && request.auth.token.get('admin', false) == true;
+    }
+
+    // Slot capacity and transaction helpers
+    function slotPath(slotKey) {
+      return /databases/$(database)/documents/slots/$(slotKey);
+    }
+    function slotCountBefore(slotKey) {
+      return exists(slotPath(slotKey)) ? get(slotPath(slotKey)).data.count : 0;
+    }
+    function takesPlace(slotKey) {
+      return existsAfter(slotPath(slotKey))
+          && getAfter(slotPath(slotKey)).data.count == slotCountBefore(slotKey) + 1
+          && getAfter(slotPath(slotKey)).data.count <= 40;
+    }
+    function givesBack(slotKey) {
+      return !exists(slotPath(slotKey))
+          || getAfter(slotPath(slotKey)).data.count
+               == (slotCountBefore(slotKey) > 0 ? slotCountBefore(slotKey) - 1 : 0);
+    }
+    function slotKeyOf(data) {
+      return data.date + '_' + (data.slotHour < 10 ? '0' : '') + string(data.slotHour);
+    }
+    function myVisitPath(slotId) {
+      return /databases/$(database)/documents/visits/$(request.auth.uid + '_' + slotId);
+    }
+    function bookedBefore(slotId) {
+      return exists(myVisitPath(slotId)) && get(myVisitPath(slotId)).data.status == 'scheduled';
+    }
+    function bookedAfter(slotId) {
+      return existsAfter(myVisitPath(slotId)) && getAfter(myVisitPath(slotId)).data.status == 'scheduled';
+    }
+
+
+    // =====================================================================
+    // COLLECTIONS
+    // =====================================================================
+
+    // Member profiles - written by the Android app, read by the admin website.
+    match /users/{uid} {
+      allow read: if isVerified() && request.auth.uid == uid;
+
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.data.role == 'member'
+                    && request.resource.data.accountStatus == 'active'
+                    && request.resource.data.keys().hasOnly([
+                         'memberId', 'firstName', 'lastName', 'email', 'phone', 'birthdate',
+                         'gender', 'region', 'province', 'city', 'barangay',
+                         'role', 'accountStatus', 'createdAt', 'qrSecret'])
+                    && (!('qrSecret' in request.resource.data)
+                        || (request.resource.data.qrSecret is string
+                            && request.resource.data.qrSecret.matches('^[0-9a-f]{64}$')));
+
+      allow update: if isVerified()
+                    && request.auth.uid == uid
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly([
+                           'firstName', 'lastName', 'region', 'province', 'city',
+                           'barangay', 'updatedAt', 'membershipRequestStatus',
+                           'membershipRequestPlan', 'photoUrl', 'faceConsent', 'qrSecret'
+                         ])
+                    && (
+                      !request.resource.data.diff(resource.data).affectedKeys()
+                           .hasAny(['membershipRequestStatus'])
+                      || request.resource.data.membershipRequestStatus == 'pending'
+                    )
+                    && (
+                      !request.resource.data.diff(resource.data).affectedKeys()
+                           .hasAny(['faceConsent'])
+                      || request.resource.data.faceConsent is bool
+                    )
+                    // qrSecret (live attendance QR): 64 hex characters, set ONCE (only while the profile has none)
+                    && (
+                      !request.resource.data.diff(resource.data).affectedKeys()
+                           .hasAny(['qrSecret'])
+                      || (!('qrSecret' in resource.data)
+                          && request.resource.data.qrSecret is string
+                          && request.resource.data.qrSecret.matches('^[0-9a-f]{64}$'))
+                    )
+                    && (
+                      !request.resource.data.diff(resource.data).affectedKeys()
+                           .hasAny(['photoUrl'])
+                      || (request.resource.data.photoUrl is string
+                          && request.resource.data.photoUrl.size() < 400000
+                          && request.resource.data.photoUrl.matches('data:image/jpeg;base64,.*'))
+                    );
+
+      allow delete: if false;
+    }
+
+
+    // Payment requests
+    match /requests/{code} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'pending';
+      allow update, delete: if false;
+    }
+
+
+    // Scheduled visits (coupled with slots)
+    match /visits/{visitId} {
+      allow read: if request.auth != null
+                  && ( (resource != null && resource.data.userId == request.auth.uid)
+                       || (resource == null && visitId.matches(request.auth.uid + '_.*')) );
+      allow read: if isAdminSite();
+
+      allow create: if request.auth != null
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.status == 'scheduled'
+                    && request.resource.data.slotHour is int
+                    && request.resource.data.slotKey == slotKeyOf(request.resource.data)
+                    && visitId == request.auth.uid + '_' + request.resource.data.slotKey
+                    && takesPlace(request.resource.data.slotKey);
+
+      allow update: if request.auth != null
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.date == resource.data.date
+                    && request.resource.data.status in ['scheduled', 'cancelled']
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['status', 'time', 'scheduledAt', 'slotKey', 'slotHour', 'createdAt', 'updatedAt',
+                                   'mid', 'slot', 'st', 'by'])
+                    && (
+                      ( request.resource.data.status == 'scheduled'
+                        && resource.data.status == 'scheduled'
+                        && request.resource.data.date == resource.data.date
+                        && request.resource.data.slotKey == resource.data.slotKey
+                        && request.resource.data.diff(resource.data).affectedKeys()
+                             .hasOnly(['time', 'scheduledAt', 'updatedAt']) )
+                      ||
+                      ( request.resource.data.status == 'cancelled'
+                        && resource.data.status == 'scheduled'
+                        && (!('slotKey' in resource.data) || givesBack(resource.data.slotKey)) )
+                      ||
+                      ( request.resource.data.status == 'scheduled'
+                        && resource.data.status == 'cancelled'
+                        && request.resource.data.slotHour is int
+                        && request.resource.data.slotKey == slotKeyOf(request.resource.data)
+                        && visitId == request.auth.uid + '_' + request.resource.data.slotKey
+                        && takesPlace(request.resource.data.slotKey) )
+                    );
+
+      allow delete: if false;
+    }
+
+
+    // Hourly slots (max 40 capacity tracker)
+    match /slots/{slotId} {
+      allow read: if request.auth != null;
+
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(['date', 'hour', 'count', 'updatedAt'])
+                    && request.resource.data.hour is int
+                    && slotId == request.resource.data.date + '_'
+                                 + (request.resource.data.hour < 10 ? '0' : '') + string(request.resource.data.hour)
+                    && request.resource.data.count == 1
+                    && !bookedBefore(slotId) && bookedAfter(slotId);
+
+      allow update: if request.auth != null
+                    && request.resource.data.keys().hasOnly(['date', 'hour', 'count', 'updatedAt'])
+                    && request.resource.data.date == resource.data.date
+                    && request.resource.data.hour == resource.data.hour
+                    && request.resource.data.count >= 0
+                    && request.resource.data.count <= 40
+                    && (
+                      ( request.resource.data.count == resource.data.count + 1
+                        && !bookedBefore(slotId) && bookedAfter(slotId) )
+                      || ( request.resource.data.count == resource.data.count - 1
+                        && bookedBefore(slotId) && !bookedAfter(slotId) )
+                      || ( request.resource.data.count == 0 && resource.data.count == 0
+                        && bookedBefore(slotId) && !bookedAfter(slotId) )
+                    );
+
+      allow delete: if false;
+    }
+
+
+    // Membership plans
+    match /rates/{rateId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+
+    // Gym information displayed in the app
+    match /settings/gymInfo {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+
+    // Member-app theme 
+    match /settings/appTheme {
+      allow read: if true;
+      allow write: if false;
+    }
+
+
+    // Live gym occupancy
+    match /settings/occupancy {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+
+    // Everything else is server-only (admin website service account bypasses rules).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -8,28 +8,45 @@
     <string name="sched_booked">Booked</string>
     <string name="sched_full">Full</string>
     <string name="sched_review_button">Review visit</string>
+    <string name="sched_review_change_button">Review change</string>
     <string name="sched_checking">Checking availability...</string>
-    <string name="sched_slot_open">Spots open. Your %1$s visit counts here.</string>
-    <string name="sched_slot_nearly">Filling up, %1$s. Your %2$s visit counts here.</string>
+    <string name="sched_slot_open">%1$s. Your %2$s visit counts here.</string>
     <string name="sched_slot_full">This hour is full. Pick another hour below.</string>
     <string name="sched_slot_closed">The gym is closed then. Open %1$s.</string>
     <string name="sched_slot_passed">That time has already passed.</string>
     <string name="sched_closed_count">Closed</string>
+    <string name="sched_range">%1$s – %2$s · next %3$d days</string>
+    <plurals name="sched_spots_open">
+        <item quantity="one">%d spot open</item>
+        <item quantity="other">%d spots open</item>
+    </plurals>
     <plurals name="sched_spots_left">
         <item quantity="one">%d spot left</item>
         <item quantity="other">%d spots left</item>
     </plurals>
 
     <!-- Schedule a visit: review -->
-    <string name="rev_back">&lt; Back</string>
+    <string name="rev_back">‹ Back</string>
     <string name="rev_eyebrow">Almost done</string>
     <string name="rev_title_a">Review</string>
     <string name="rev_title_b">visit</string>
     <string name="rev_date">Date</string>
     <string name="rev_time">Your time</string>
     <string name="rev_slot">Slot</string>
-    <string name="rev_after">Slot after you</string>
+    <string name="rev_after">Spots after you</string>
     <string name="rev_note">If this slot fills up before you confirm, we will ask you to pick another hour. You can cancel anytime before your visit.</string>
     <string name="rev_change">Change time</string>
     <string name="rev_saving">Saving...</string>
+    <string name="rev_save_change">Save change</string>
+
+    <!-- Schedule a visit: booked + cancel sheet -->
+    <string name="book_eyebrow">Visit scheduled</string>
+    <string name="book_title_a">You\'re</string>
+    <string name="book_title_b">booked</string>
+    <string name="book_note">Show your pass at the front desk when you arrive. You can cancel anytime before your visit.</string>
+    <string name="cancel_sheet_title">Cancel this visit?</string>
+    <string name="cancel_sheet_text">%1$s · %2$s. Your spot will be released.</string>
+    <string name="cancel_sheet_keep">Keep visit</string>
+    <string name="sched_no_more_hours">No more hours available.</string>
+    <string name="sched_cancel_not_found">Open Home to cancel this visit.</string>
 </resources>

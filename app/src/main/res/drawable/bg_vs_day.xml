@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visit redesign: one day of the date strip. Selected = accent fill. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/fs_yellow" />
+            <stroke android:width="1dp" android:color="@color/fs_yellow" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/fs_surface" />
+            <stroke android:width="1dp" android:color="@color/fs_line" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+</selector>

@@ -37,6 +37,13 @@ public class VisitSlotsTest {
             assertEquals("2026-10-22_10", VisitSlots.slotKey(THU, VisitTime.hourOf(time)));
         }
         assertEquals(11, VisitTime.hourOf("11:00"));
+        assertEquals(10, VisitTime.hourOf("10:30"));
+    }
+
+    @Test
+    public void bookingWindowIncludesTodayAndNextThirteenDays() {
+        assertEquals(14, VisitSlots.BOOKING_DAYS);
+        assertEquals(VisitTime.isoPlusDays(13), VisitTime.isoPlusDays(VisitSlots.BOOKING_DAYS - 1));
     }
 
     @Test

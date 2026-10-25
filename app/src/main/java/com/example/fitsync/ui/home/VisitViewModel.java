@@ -35,9 +35,15 @@ public class VisitViewModel extends ViewModel {
     private final MutableLiveData<Boolean> loaded = new MutableLiveData<>(false);
     private final MutableLiveData<Visit> upcoming = new MutableLiveData<>();
     private final MutableLiveData<List<Visit>> history = new MutableLiveData<>(new ArrayList<>());
+    private final MutableLiveData<Boolean> rescheduling = new MutableLiveData<>(false);
 
     private ListenerRegistration slotListener;
+    private ListenerRegistration visitsListener;
+    private boolean visitsListening;
+    private int visitsGeneration;
     private String watchedDate;
+    private String editingVisitId;
+    private Visit editingVisit;
 
     public LiveData<String> getSelectedDate() { return selectedDate; }
     public LiveData<String> getSelectedTime() { return selectedTime; }
@@ -51,6 +57,7 @@ public class VisitViewModel extends ViewModel {
     public LiveData<Boolean> isLoaded() { return loaded; }
     public LiveData<Visit> getUpcoming() { return upcoming; }
     public LiveData<List<Visit>> getHistory() { return history; }
+    public LiveData<Boolean> isRescheduling() { return rescheduling; }
 
     /** Picking a date also starts the live slot counts of that date. */
     public void setDate(String isoDate) {
@@ -62,6 +69,16 @@ public class VisitViewModel extends ViewModel {
 
     public void consumeMessage() { message.setValue(null); }
     public void consumeScheduleDone() { scheduleDone.setValue(false); }
+
+    public void beginReschedule(Visit visit) {
+        if (visit == null || visit.getId() == null) return;
+        editingVisitId = visit.getId();
+        editingVisit = visit;
+        selectedDate.setValue(visit.getDate());
+        selectedTime.setValue(visit.getTime());
+        reviewing.setValue(false);
+        rescheduling.setValue(true);
+    }
 
     /** Pick screen -> Review screen, but only with a valid selection. */
     public void showReview() {
@@ -101,10 +118,22 @@ public class VisitViewModel extends ViewModel {
             case PASSED:
                 return "That date and time has already passed. Please pick a future time.";
             case FULL:
+                if (isEditingSameSlot(date, selectedTime.getValue())) return null;
                 return "That hour is full. Please pick another hour.";
             default:
                 return null;
         }
+    }
+
+    private boolean isEditingSameSlot(String date, String time) {
+        return editingVisit != null && date.equals(editingVisit.getDate())
+                && VisitTime.hourOf(time) == VisitTime.hourOf(editingVisit.getTime());
+    }
+
+    public boolean isEditingSameSlot() {
+        String date = selectedDate.getValue();
+        String time = selectedTime.getValue();
+        return date != null && time != null && isEditingSameSlot(date, time);
     }
 
     public void confirmVisit() {
@@ -120,18 +149,20 @@ public class VisitViewModel extends ViewModel {
         }
         String date = selectedDate.getValue();
         String time = selectedTime.getValue();
+        boolean wasRescheduling = Boolean.TRUE.equals(rescheduling.getValue()) && editingVisitId != null;
         saving.setValue(true);
-        repository.scheduleVisit(date, time, VisitTime.toMillis(date, time),
-                new VisitRepository.ResultCallback() {
+        VisitRepository.ResultCallback callback = new VisitRepository.ResultCallback() {
                     @Override
                     public void onSuccess() {
                         saving.setValue(false);
                         reviewing.setValue(false);
+                        editingVisitId = null;
+                        editingVisit = null;
+                        rescheduling.setValue(false);
                         selectedTime.setValue(null);
                         setDate(null);
-                        message.setValue("Visit scheduled.");
+                        message.setValue(wasRescheduling ? "Visit rescheduled." : "Visit scheduled.");
                         scheduleDone.setValue(true);
-                        loadVisits();
                     }
 
                     @Override
@@ -142,7 +173,12 @@ public class VisitViewModel extends ViewModel {
                         }
                         message.setValue(errorMessage);
                     }
-                });
+                };
+        if (wasRescheduling) {
+            repository.rescheduleVisit(editingVisitId, date, time, callback);
+        } else {
+            repository.scheduleVisit(date, time, VisitTime.toMillis(date, time), callback);
+        }
     }
 
     public void cancelVisit(Visit visit) {
@@ -151,7 +187,6 @@ public class VisitViewModel extends ViewModel {
             @Override
             public void onSuccess() {
                 message.setValue("Visit cancelled.");
-                loadVisits();
             }
 
             @Override
@@ -163,9 +198,13 @@ public class VisitViewModel extends ViewModel {
 
     /** Loads only the current user's visits, then splits them into "next upcoming" and "the rest". */
     public void loadVisits() {
-        repository.loadMyVisits(new VisitRepository.VisitsCallback() {
+        if (visitsListener != null || visitsListening) return;
+        visitsListening = true;
+        int generation = ++visitsGeneration;
+        visitsListener = repository.listenMyVisits(new VisitRepository.VisitsCallback() {
             @Override
             public void onLoaded(List<Visit> visits) {
+                if (!visitsListening || generation != visitsGeneration) return;
                 long now = System.currentTimeMillis();
                 Visit next = null;
                 for (Visit v : visits) {
@@ -186,9 +225,19 @@ public class VisitViewModel extends ViewModel {
 
             @Override
             public void onError(String errorMessage) {
+                if (!visitsListening || generation != visitsGeneration) return;
                 message.setValue(errorMessage);
             }
         });
+    }
+
+    /** Stop authenticated Firestore listeners before signing out. */
+    public void stopLiveUpdates() {
+        stopWatching();
+        visitsListening = false;
+        visitsGeneration++;
+        if (visitsListener != null) visitsListener.remove();
+        visitsListener = null;
     }
 
     /** The Schedule tab was left: stop the live counts (setDate on the same date starts them again). */
@@ -228,7 +277,6 @@ public class VisitViewModel extends ViewModel {
 
     @Override
     protected void onCleared() {
-        if (slotListener != null) slotListener.remove();
-        slotListener = null;
+        stopLiveUpdates();
     }
 }

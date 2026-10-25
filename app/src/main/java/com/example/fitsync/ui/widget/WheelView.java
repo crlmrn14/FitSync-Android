@@ -24,7 +24,7 @@ import java.util.List;
 
 /**
  * A small scroll wheel (like a clock picker) that shows three rows: the row in the middle is the
- * selected one, drawn bigger and yellow; the rows above and below are smaller and muted.
+ * selected one, drawn in the main text colour; the rows above and below are muted and fade out.
  * Used for the hour, minute and AM/PM of the visit time.
  *
  * Put a highlight box behind it (the layout does) - this view only draws the numbers.
@@ -36,9 +36,9 @@ public class WheelView extends RecyclerView {
         void onSelected(int position);
     }
 
-    private static final int ROW_DP = 52;
+    private static final int ROW_DP = 44;
     private static final float TEXT_SP = 20f;
-    private static final float SELECTED_SCALE = 1.5f;
+    private static final float SELECTED_SCALE = 1f;
 
     private final LinearLayoutManager layoutManager;
     private final LinearSnapHelper snapHelper = new LinearSnapHelper();
@@ -62,13 +62,15 @@ public class WheelView extends RecyclerView {
         super(context, attrs, defStyle);
         rowHeight = Math.round(ROW_DP * context.getResources().getDisplayMetrics().density);
         mutedColor = AppSkin.color(context, R.color.fs_muted);
-        accentColor = AppSkin.color(context, R.color.fs_yellow);
+        accentColor = AppSkin.color(context, R.color.fs_text);
 
         layoutManager = new LinearLayoutManager(context);
         setLayoutManager(layoutManager);
         setClipToPadding(false);
         setPadding(0, rowHeight, 0, rowHeight);         // lets the first and last row reach the middle
         setOverScrollMode(OVER_SCROLL_NEVER);
+        setVerticalFadingEdgeEnabled(true);             // rows fade out towards the top and bottom
+        setFadingEdgeLength(rowHeight);
         setItemAnimator(null);
         setNestedScrollingEnabled(false);
         snapHelper.attachToRecyclerView(this);

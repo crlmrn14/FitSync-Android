@@ -17,7 +17,7 @@ public class Visit {
     private long scheduledAt;    // visit date + time in milliseconds
     private String slotKey;      // "yyyy-MM-dd_HH" = id of slots/{slotKey}; null on visits made before slots
     private Integer slotHour;    // 0..23, the hour slot this visit is counted in; null before slots
-    private String status;       // "scheduled" or "cancelled"
+    private String status;       // "scheduled", "cancelled" or "checked_in"
     private long createdAt;      // milliseconds
     private long updatedAt;      // milliseconds, set on cancel
 

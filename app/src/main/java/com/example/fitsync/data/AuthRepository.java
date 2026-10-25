@@ -120,6 +120,7 @@ public class AuthRepository {
         profile.put("role", "member");
         profile.put("accountStatus", "active");
         profile.put("createdAt", System.currentTimeMillis());
+        profile.put("qrSecret", com.example.fitsync.util.MemberQrCode.newSecret());   // live attendance QR
 
         usersRef.document(uid).set(profile)
                 .addOnSuccessListener(unused -> callback.onSuccess())
@@ -295,6 +296,25 @@ public class AuthRepository {
         usersRef.document(firebaseUser.getUid()).update(changes)
                 .addOnSuccessListener(unused -> callback.onSuccess())
                 .addOnFailureListener(e -> callback.onError("Could not save photo: " + e.getMessage()));
+    }
+
+    /**
+     * Live attendance QR: saves users/{uid}.qrSecret (64 hex characters). Firestore rules allow this only
+     * while the profile has no secret yet, so a member who registered before this update gets one once.
+     */
+    public void saveQrSecret(String secret, ResultCallback callback) {
+        FirebaseUser firebaseUser = auth.getCurrentUser();
+        if (firebaseUser == null) {
+            callback.onError("Not logged in.");
+            return;
+        }
+        Map<String, Object> changes = new HashMap<>();
+        changes.put("qrSecret", secret);
+        changes.put("updatedAt", System.currentTimeMillis());
+
+        usersRef.document(firebaseUser.getUid()).update(changes)
+                .addOnSuccessListener(unused -> callback.onSuccess())
+                .addOnFailureListener(e -> callback.onError("Could not set up your QR: " + e.getMessage()));
     }
 
     /** "Allow face check-in" switch -> users/{uid}.faceConsent (true or false). */

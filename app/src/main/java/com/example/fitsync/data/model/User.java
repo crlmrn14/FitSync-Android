@@ -32,6 +32,8 @@ public class User {
     // Face check-in (read by the admin website)
     private String photoUrl;      // profile picture: "data:image/jpeg;base64,..." (or an https URL set elsewhere)
     private boolean faceConsent;  // "Allow face check-in" switch; missing in Firestore = false
+    // Live attendance QR: 64 hex characters, created once by the app (see MemberQrCode). Never shown on screen.
+    private String qrSecret;
 
     public User() { }
 
@@ -91,6 +93,9 @@ public class User {
 
     public String getPhotoUrl() { return photoUrl; }
     public void setPhotoUrl(String photoUrl) { this.photoUrl = photoUrl; }
+
+    public String getQrSecret() { return qrSecret; }
+    public void setQrSecret(String qrSecret) { this.qrSecret = qrSecret; }
 
     public boolean isFaceConsent() { return faceConsent; }
     public void setFaceConsent(boolean faceConsent) { this.faceConsent = faceConsent; }

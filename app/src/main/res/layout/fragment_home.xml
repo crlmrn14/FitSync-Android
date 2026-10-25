@@ -258,11 +258,19 @@
                 android:tag="skin:bg_upcoming" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/changeUpcomingButton"
+                style="@style/Fs.Button.Ghost"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="12dp"
+                android:text="@string/home_change_visit" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/cancelUpcomingButton"
                 style="@style/Fs.Button.GhostRed"
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
                 android:text="@string/home_cancel_visit" />
         </LinearLayout>
 

@@ -296,7 +296,8 @@ public class AttendanceActivity extends AppCompatActivity {
             resultBody.setText(R.string.att_result_invalid_body);
         } else {
             // Same member-ID format the website scanner accepts (Membership rules)
-            boolean memberId = Membership.memberIdFor(raw, null) != null;
+            boolean memberId = Membership.memberIdFor(raw, null) != null
+                    || com.example.fitsync.util.MemberQrCode.memberIdIn(raw) != null;   // live member QR
             resultTitle.setText(memberId ? R.string.att_result_member : R.string.att_result_other);
             resultTitle.setTextColor(AppSkin.color(this, memberId ? R.color.fs_yellow : R.color.fs_text));
             resultBody.setText(raw.trim());
