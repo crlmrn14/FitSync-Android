@@ -1,8 +1,7 @@
 <resources>
     <!-- Bottom bar -->
     <string name="fs_nav_home">HOME</string>
-    <string name="fs_nav_book">BOOK</string>
-    <string name="fs_nav_pass">PASS</string>
+    <string name="fs_nav_pass">PROFILE</string>
 
     <!-- Header -->
     <string name="fs_open">OPEN</string>
@@ -11,12 +10,17 @@
     <string name="reg_back">&lt; BACK</string>
     <string name="reg_step1_a">Join the</string>
     <string name="reg_step1_b">Floor</string>
-    <string name="reg_step2_a">About</string>
-    <string name="reg_step2_b">You</string>
-    <string name="reg_step1_sticker">Step 1 of 2</string>
-    <string name="reg_step2_sticker">Step 2 of 2</string>
-    <string name="reg_track_account">Account</string>
-    <string name="reg_track_you">You</string>
+    <string name="reg_step2_a">Your</string>
+    <string name="reg_step2_b">Profile</string>
+    <string name="reg_step1_sticker">Step 1 of 4</string>
+    <string name="reg_step2_sticker">Step 2 of 4</string>
+    <string name="reg_progress_account">Step 1 of 4 · Account</string>
+    <string name="reg_progress">Step %1$d of 4 · %2$s</string>
+    <string name="reg_page_about">About you</string>
+    <string name="reg_page_contact">Contact details</string>
+    <string name="reg_page_address">Home address</string>
+    <string name="reg_step_sticker">Step %1$d of 4</string>
+    <string name="reg_previous">Back</string>
     <string name="reg_email">EMAIL ADDRESS *</string>
     <string name="reg_password">PASSWORD *</string>
     <string name="reg_confirm_password">CONFIRM PASSWORD *</string>
@@ -35,16 +39,6 @@
     <string name="reg_create">Create account</string>
     <string name="reg_have_account">Already a member?</string>
     <string name="reg_login">Log in</string>
-
-    <!-- Home -->
-    <string name="home_no_visit">No visit yet. Book one</string>
-    <string name="home_log">Visit log</string>
-    <string name="home_no_history">No previous visits</string>
-    <string name="home_cancel_visit">Cancel this visit</string>
-    <string name="home_change_visit">Change this visit</string>
-
-    <!-- Book (the Schedule screen texts are in fs_strings_schedule.xml) -->
-    <string name="book_confirm">Confirm visit</string>
 
     <!-- Pass -->
     <string name="pass_title">Member pass</string>
@@ -72,9 +66,6 @@
     <string name="pd_edit">Edit</string>
     <string name="pd_cancel">Cancel</string>
     <string name="pd_save">Save</string>
-
-    <!-- Visit ticket -->
-    <string name="ticket_cancel">Cancel visit</string>
 
     <!-- Logout dialog -->
     <string name="logout_title">LOGOUT CONFIRMATION</string>

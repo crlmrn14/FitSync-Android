@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Equipment tab and detail screen (App-Browse / App-Detail designs, in the app's own fonts and colours) -->
+<resources>
+    <style name="Eq.Title" parent="">
+        <item name="android:fontFamily">@font/bigshoulders_black</item>
+        <item name="android:textSize">40sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/fs_text</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="Eq.Section" parent="">
+        <item name="android:fontFamily">@font/bigshoulders_black</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.03</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/fs_text</item>
+    </style>
+    <style name="Eq.Eyebrow" parent="Fs.Label">
+        <item name="android:letterSpacing">0.12</item>
+    </style>
+    <style name="Eq.Name" parent="">
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/fs_text</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+    <style name="Eq.Sub" parent="">
+        <item name="android:fontFamily">@font/chivomono_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/fs_muted</item>
+    </style>
+    <style name="Eq.Body" parent="">
+        <item name="android:fontFamily">@font/chivomono_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingMultiplier">1.3</item>
+        <item name="android:textColor">@color/fs_muted</item>
+    </style>
+</resources>

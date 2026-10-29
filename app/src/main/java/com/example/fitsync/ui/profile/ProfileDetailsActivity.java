@@ -1,7 +1,7 @@
 package com.example.fitsync.ui.profile;
 
 import android.Manifest;
-import com.example.fitsync.theme.AppSkin;
+
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
@@ -100,11 +100,7 @@ public class ProfileDetailsActivity extends AppCompatActivity {
                 Toast.makeText(this, R.string.face_need_password_once, Toast.LENGTH_LONG).show());
     }
 
-    /** Gallery pick (no permission needed). */
-    private final ActivityResultLauncher<String> pickPhoto =
-            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
-                if (uri != null) uploadPhoto(uri);
-            });
+
 
     /** Camera selfie. Asks for the front camera; some camera apps ignore that. */
     private final ActivityResultLauncher<Uri> takePhoto =
@@ -138,10 +134,13 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_profile_details);
         viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
 
-        findViewById(R.id.notificationButton).setOnClickListener(v -> {
-            // TODO: open the notifications screen later
-            android.widget.Toast.makeText(this, "Notifications coming soon", android.widget.Toast.LENGTH_SHORT).show();
-        });
+        findViewById(R.id.notificationButton).setOnClickListener(v -> startActivity(
+                new android.content.Intent(this, com.example.fitsync.ui.notifications.NotificationsActivity.class)));
+        com.example.fitsync.ui.notifications.NotificationsViewModel notifications =
+                new ViewModelProvider(this).get(com.example.fitsync.ui.notifications.NotificationsViewModel.class);
+        notifications.getUnreadCount().observe(this, count ->
+                com.example.fitsync.ui.notifications.BellBadge.bind(getWindow().getDecorView(), count));
+        notifications.startUnreadCount();
 
         memberIdInput = findViewById(R.id.memberIdInput);
         firstNameInput = findViewById(R.id.firstNameInput);
@@ -214,7 +213,7 @@ public class ProfileDetailsActivity extends AppCompatActivity {
             bindFace(user);
         });
 
-        changePhotoButton.setOnClickListener(v -> showPhotoChoices());
+        changePhotoButton.setOnClickListener(v -> startSelfie());
         faceConsentSwitch.setOnCheckedChangeListener(consentListener);
         viewModel.isPhotoBusy().observe(this, busy -> {
             photoProgress.setVisibility(busy ? View.VISIBLE : View.GONE);
@@ -296,19 +295,7 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         }
     }
 
-    private void showPhotoChoices() {
-        CharSequence[] choices = {
-                getString(R.string.face_take_selfie),
-                getString(R.string.face_choose_photo)
-        };
-        AppSkin.show(new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_Fs_Dialog)
-                .setTitle(R.string.face_photo_hint)
-                .setItems(choices, (dialog, which) -> {
-                    if (which == 0) startSelfie();
-                    else pickPhoto.launch("image/*");
-                })
-                .create());
-    }
+
 
     private void startSelfie() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)

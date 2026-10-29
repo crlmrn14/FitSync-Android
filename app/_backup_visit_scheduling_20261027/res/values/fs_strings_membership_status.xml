@@ -1,0 +1,47 @@
+<resources>
+    <!-- Bottom bar -->
+    <string name="fs_nav_plans">PLANS</string>
+
+    <!-- Membership tab (MembershipStatusFragment) -->
+    <string name="myplans_eyebrow">Membership</string>
+    <string name="myplans_title_a">My</string>
+    <string name="myplans_title_b">Plans</string>
+    <string name="myplans_tab_active">Active</string>
+    <string name="myplans_tab_pending">Pending</string>
+    <string name="myplans_tab_completed">Completed</string>
+    <string name="myplans_membership">Membership</string>
+    <string name="myplans_loading">Loading your membership…</string>
+
+    <string name="myplans_pill_active">Active</string>
+    <string name="myplans_pill_ending">Ending soon</string>
+    <string name="myplans_pill_pending">Awaiting approval</string>
+    <string name="myplans_pill_paid">Approved</string>
+    <string name="myplans_pill_completed">Completed</string>
+    <string name="myplans_pill_declined">Declined</string>
+
+    <string name="myplans_valid_until">Valid until %1$s</string>
+    <string name="myplans_ended_on">Ended on %1$s</string>
+    <string name="myplans_ends_today">Ends today</string>
+    <plurals name="myplans_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <string name="myplans_submitted">Submitted %1$s</string>
+    <string name="myplans_approved_short">Approved %1$s</string>
+    <string name="myplans_desk">Bought at the front desk</string>
+    <string name="myplans_waiting">Waiting for the front desk to approve your payment. Your plan starts once it is approved.</string>
+    <string name="myplans_approved_on">Approved %1$s</string>
+    <string name="myplans_declined_on">Declined %1$s</string>
+    <string name="myplans_reason">Reason: %1$s</string>
+    <string name="myplans_code">Request %1$s</string>
+
+    <string name="myplans_empty_active_title">No Active Plan</string>
+    <string name="myplans_empty_active_body">Ready ka na? Discover flexible plans that fit your schedule.</string>
+    <string name="myplans_empty_pending_title">No Pending Plans</string>
+    <string name="myplans_empty_pending_body">Your determination is inspiring! Don\'t let it simmer down and keep the momentum. Let\'s set up your next fitness milestone.</string>
+    <string name="myplans_empty_done_title">No Completed Plans</string>
+    <string name="myplans_empty_done_body">Your completed memberships will be showcased here, marking each milestone on your fitness journey.</string>
+    <string name="myplans_inactive_title">Account inactive</string>
+    <string name="myplans_inactive_body">Your account is inactive, so your membership is paused. Please contact the front desk.</string>
+    <string name="myplans_get_plan">Purchase a Plan</string>
+</resources>

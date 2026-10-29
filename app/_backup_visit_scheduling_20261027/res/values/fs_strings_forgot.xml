@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_forgot_password">Forgot password?</string>
+    <string name="forgot_tag">Account help</string>
+    <string name="forgot_title">Reset password</string>
+    <string name="forgot_body">Enter your email and we will send you a link to set a new password.</string>
+    <string name="forgot_send">Send reset link</string>
+    <string name="forgot_wait">Resend in %1$ds</string>
+    <string name="forgot_sent">If an account exists for this email, a reset link is on its way. Open it to set your new password, then log in.</string>
+    <string name="forgot_email_empty">Please enter your email address.</string>
+    <string name="forgot_email_invalid">Please enter a valid email address.</string>
+    <string name="forgot_back">&lt; Back to login</string>
+</resources>

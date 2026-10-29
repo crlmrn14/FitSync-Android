@@ -1,0 +1,33 @@
+# ---- FitSync: Apache hardening ----
+Options -Indexes -MultiViews
+ServerSignature Off
+
+# Never serve secrets, internals, docs or tooling
+<FilesMatch "(^config\.php$|firebase-service-account.*\.json$|\.json$|seed\.php$|README\.md$|\.md$|\.sh$|\.log$)">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+
+RewriteEngine On
+RewriteRule ^(includes|vendor|scripts)(/|$) - [F,L]
+
+# Only the expected PHP entry pages run; block anything that tries to execute from assets/
+<IfModule mod_rewrite.c>
+  RewriteRule ^assets/.*\.php$ - [F,L]
+</IfModule>
+
+# Extra header safety nets (the app also sends these itself)
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always unset X-Powered-By
+</IfModule>
+
+# PHP settings (ignored when PHP runs as FPM)
+<IfModule mod_php.c>
+  php_flag display_errors off
+  php_flag expose_php off
+  php_flag session.cookie_httponly on
+</IfModule>

@@ -1,37 +1,12 @@
 <resources>
-    <!-- Floating scan button (Home) -->
-    <string name="att_scan_button_desc">Open scanner and My QR</string>
+    <!-- Floating My QR button (Home) -->
+    <string name="att_scan_button_desc">Show my QR</string>
 
-    <!-- Attendance screen -->
+    <!-- Attendance screen: My QR only (no camera scanner) -->
     <string name="att_back">&lt; BACK</string>
-    <string name="att_title">Attendance</string>
-    <string name="att_mode_scanner">Scanner</string>
-    <string name="att_mode_my_qr">My QR</string>
-    <string name="att_scan_hint">Point the camera at a QR code</string>
+    <string name="att_title">My QR</string>
 
-    <!-- Camera permission / camera problems -->
-    <string name="att_perm_title">Camera access needed</string>
-    <string name="att_perm_body">FitSync needs the camera to scan QR codes. Photos and video are not saved.</string>
-    <string name="att_perm_allow">Allow camera</string>
-    <string name="att_perm_denied_title">Camera permission off</string>
-    <string name="att_perm_denied_body">Camera access is turned off for FitSync. Turn it on in Settings to use the scanner. My QR still works without the camera.</string>
-    <string name="att_open_settings">Open settings</string>
-    <string name="att_cam_error_title">Camera unavailable</string>
-    <string name="att_cam_error_body">The camera could not be started. Close other apps that use the camera and try again.</string>
-    <string name="att_try_again">Try again</string>
-    <string name="att_no_camera_title">No camera found</string>
-    <string name="att_no_camera_body">This device has no camera, so the scanner cannot be used. My QR still works.</string>
-    <string name="att_use_my_qr">Show My QR</string>
-
-    <!-- Scan result (preview only) -->
-    <string name="att_result_member">FitSync member ID</string>
-    <string name="att_result_other">Other QR code</string>
-    <string name="att_result_invalid_title">Invalid QR code</string>
-    <string name="att_result_invalid_body">This QR code is empty or could not be read. Please try again.</string>
-    <string name="att_result_note">Preview only. Scanning here does not check you in or out. Check-in and check-out are done at the front desk.</string>
-    <string name="att_scan_again">Scan again</string>
-
-    <!-- My QR mode -->
+    <!-- My QR -->
     <string name="att_myqr_loading">Loading your membership...</string>
     <string name="att_myqr_error">Could not load your membership. Check your connection and reopen this screen.</string>
 </resources>

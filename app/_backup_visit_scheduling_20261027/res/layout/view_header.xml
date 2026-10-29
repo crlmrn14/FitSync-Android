@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Top bar shared by the main screen and Profile details.
+     notificationButton (opens the notification center), notificationBadge (unread count, hidden when 0) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="22dp"
+    android:paddingTop="22dp"
+    android:paddingEnd="14dp">
+
+    <ImageView
+        android:layout_width="38dp"
+        android:layout_height="40dp"
+        android:contentDescription="@string/brand_line2"
+        android:scaleType="fitCenter"
+        android:src="@drawable/logo_bright" />
+
+    <TextView
+        style="@style/Fs.Display"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:letterSpacing="0.04"
+        android:text="@string/brand_line1"
+        android:textSize="26dp" />
+
+    <TextView
+        style="@style/Fs.Display"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:letterSpacing="0.04"
+        android:text="@string/brand_line2"
+        android:textColor="@color/fs_yellow"
+        android:textSize="26dp" />
+
+    <!-- Static label from the design. Wire it to real gym hours later. -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="end|center_vertical"
+        android:orientation="horizontal">
+
+        <View
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:background="@drawable/bg_dot_red"
+            android:tag="skin:bg_dot_red" />
+
+        <TextView
+            android:id="@+id/gymStatusText"
+            style="@style/Fs.Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:letterSpacing="0.2"
+            android:text="@string/fs_open"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <!-- Notification bell -->
+    <FrameLayout
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="6dp">
+
+        <ImageButton
+            android:id="@+id/notificationButton"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/fs_notifications"
+            android:src="@drawable/ic_bell" />
+
+        <!-- Unread count ("3", "99+"). Hidden when everything is read. Filled by BellBadge. -->
+        <TextView
+            android:id="@+id/notificationBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="18dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="3dp"
+            android:layout_marginEnd="2dp"
+            android:background="@drawable/bg_badge_red"
+            android:fontFamily="@font/chivomono_semibold"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:includeFontPadding="false"
+            android:minWidth="18dp"
+            android:paddingHorizontal="4dp"
+            android:textColor="@color/white"
+            android:textSize="10sp"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

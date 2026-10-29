@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Equipment switches inside the notification settings dialog (EquipmentAlertsView). Same look as the other switches. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:fontFamily="@font/chivomono_regular"
+        android:letterSpacing="0.18"
+        android:text="@string/eq_pref_section"
+        android:textAllCaps="true"
+        android:textColor="@color/fs_muted"
+        android:textSize="11sp" />
+
+    <com.google.android.material.switchmaterial.SwitchMaterial
+        android:id="@+id/eqPrefAlertsSwitch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:enabled="false"
+        android:fontFamily="@font/chivomono_regular"
+        android:text="@string/eq_pref_alerts"
+        android:textColor="@color/fs_text"
+        android:textSize="14sp" />
+
+    <TextView
+        style="@style/Vs.LabelMuted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/eq_pref_alerts_note" />
+
+    <com.google.android.material.switchmaterial.SwitchMaterial
+        android:id="@+id/eqPrefAllSwitch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:enabled="false"
+        android:fontFamily="@font/chivomono_regular"
+        android:text="@string/eq_pref_all"
+        android:textColor="@color/fs_text"
+        android:textSize="14sp" />
+
+    <TextView
+        style="@style/Vs.LabelMuted"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/eq_pref_all_note" />
+</merge>

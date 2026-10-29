@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- marks a view that the member-app theme has already recoloured -->
+    <item name="fs_skinned" type="id" />
+    <!-- live attendance QR: the running countdown and the "saving the QR secret" flag (MemberQr) -->
+    <item name="memberQrTicker" type="id" />
+    <item name="memberQrSaving" type="id" />
+</resources>

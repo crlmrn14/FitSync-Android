@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home: gym carousel (photo / hours, contact, coaches / map) and the "Welcome, name" header -->
+<resources>
+    <!-- Every card has the same height, so the carousel never changes size while swiping -->
+    <dimen name="gymc_card_height">268dp</dimen>
+
+    <string name="gymc_page">%1$d / %2$d</string>
+    <string name="gymc_hours_line">%1$s · %2$s</string>
+    <string name="gymc_photo_desc">Photo of the gym</string>
+    <string name="gymc_map_desc">Map of the gym. Opens Google Maps.</string>
+    <string name="gymc_map_tap">Tap to open in Google Maps</string>
+    <string name="gymc_open_maps">Open in Google Maps</string>
+    <string name="gymc_no_coaches">No coaches listed yet</string>
+    <string name="gymc_no_contact">Not set yet</string>
+
+    <string name="hdr_welcome">Welcome back,</string>
+    <string name="hdr_member">Member</string>
+</resources>

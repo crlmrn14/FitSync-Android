@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">FitSync</string>
+
+    <!-- Bottom bar -->
+    <string name="nav_home">Home</string>
+    <string name="nav_schedule">Schedule a visit</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Welcome -->
+    <string name="brand_line1">Bright</string>
+    <string name="brand_line2">Fitness</string>
+    <string name="landing_tagline">Your gym visits, simplified.</string>
+    <string name="landing_create_account">Create an account</string>
+    <string name="landing_login">Log in</string>
+
+    <!-- Login -->
+    <string name="login_tag">Member login</string>
+    <string name="login_title_1">Welcome</string>
+    <string name="login_title_2">Back, lifter.</string>
+    <string name="login_email_label">Email address</string>
+    <string name="login_email_hint">you@email.com</string>
+    <string name="login_password_label">Password</string>
+    <string name="login_password_hint">password</string>
+    <string name="login_show">Show</string>
+    <string name="login_hide">Hide</string>
+    <string name="login_button">Log in</string>
+    <string name="login_new_here">New here?</string>
+    <string name="login_create_account">Create an account</string>
+    <string name="login_back">&lt; Back</string>
+</resources>

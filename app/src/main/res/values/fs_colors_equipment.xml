@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Equipment status colours (from the App-Browse / App-Detail designs). Available uses the app's fs_ok. -->
+<resources>
+    <color name="eq_amber">#FFFFB259</color>
+    <color name="eq_amber_bg">#FF2A2113</color>
+    <color name="eq_amber_line">#FF5A4220</color>
+    <color name="eq_amber_text">#FFE8D3B4</color>
+    <color name="eq_amber_sub">#FFC9B494</color>
+    <color name="eq_info">#FF8AB8FF</color>
+    <color name="eq_info_bg">#FF16243A</color>
+    <color name="eq_info_line">#FF2C4466</color>
+    <color name="eq_info_text">#FFC9D9F2</color>
+    <color name="eq_bad">#FFFF8A7E</color>
+    <color name="eq_bad_bg">#FF331816</color>
+    <color name="eq_bad_line">#FF5E2A25</color>
+    <color name="eq_bad_text">#FFF2CDC8</color>
+    <color name="eq_ok_bg">#FF13301F</color>
+    <color name="eq_ok_line">#FF23553A</color>
+    <color name="eq_ok_text">#FFC6EBD3</color>
+</resources>

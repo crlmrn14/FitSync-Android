@@ -1,0 +1,14 @@
+<resources>
+    <!-- Face check-in: profile picture + consent (Profile details screen) -->
+    <string name="face_section">FACE CHECK-IN</string>
+    <string name="face_photo_desc">Your profile picture</string>
+    <string name="face_photo_hint">Face the camera, use good lighting, and be alone in the photo.</string>
+    <string name="face_change_photo">Add / change photo</string>
+    <string name="face_take_selfie">Take a selfie</string>
+    <string name="face_choose_photo">Choose from gallery</string>
+    <string name="face_consent_label">Allow face check-in</string>
+    <string name="face_consent_note">Lets the gym check you in by matching your profile photo. Face data is biometric data under RA 10173.</string>
+    <string name="face_photo_updated">Photo updated. The gym will refresh your face check-in.</string>
+    <string name="face_camera_denied">Camera permission was denied. Allow it in Settings or choose a photo from your gallery.</string>
+    <string name="face_no_camera">Could not open the camera. Choose a photo from your gallery instead.</string>
+</resources>

@@ -69,8 +69,6 @@ final class SkinArt {
                 return rect(Color.TRANSPARENT, px(d, 1.5f), t.acc);
             case "bg_stamp_red":
                 return rect(Color.TRANSPARENT, px(d, 1.5f), t.sec);
-            case "bg_upcoming":
-                return withStartBar(t.card, t.acc, px(d, 6));
             case "bg_qr_locked":
                 return withStartBar(t.card, t.sec, px(d, 6));
             case "bg_note": {
@@ -97,37 +95,9 @@ final class SkinArt {
                 g.setColor(t.btn);
                 return new RippleDrawable(ColorStateList.valueOf(t.btnt), g, null);
             }
-            // ----- visit scheduling redesign (res/drawable/bg_vs_*.xml) -----
+            // Shared raised card used by membership and notification screens.
             case "bg_vs_card":
                 return round(t.card, px(d, 1), t.line, px(d, 16));
-            case "bg_vs_hour":
-                return round(t.card, px(d, 1), t.line, px(d, 12));
-            case "bg_vs_band":
-                return round(raised(t), 0, 0, px(d, 12));
-            case "bg_vs_track":
-                return round(raised(t), 0, 0, px(d, 9));
-            case "bg_vs_grab":
-                return round(t.line, 0, 0, px(d, 9));
-            case "bg_vs_sheet": {
-                GradientDrawable g = round(t.card, 0, 0, 0);
-                float r = px(d, 24);
-                g.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
-                return g;
-            }
-            case "bg_vs_day": {
-                StateListDrawable s = new StateListDrawable();
-                s.addState(new int[]{android.R.attr.state_selected}, round(t.acc, px(d, 1), t.acc, px(d, 14)));
-                s.addState(new int[]{}, round(t.card, px(d, 1), t.line, px(d, 14)));
-                return s;
-            }
-            case "bg_vs_dot": {
-                StateListDrawable s = new StateListDrawable();
-                s.addState(new int[]{android.R.attr.state_selected}, dot(t.onAcc));
-                s.addState(new int[]{}, dot(t.acc));
-                return s;
-            }
-            case "bg_tape_home":
-                return new Tape(t.acc, t.btnt, px(d, 350), px(d, 66), 350, 66);
             default:
                 return null;
         }
@@ -174,27 +144,11 @@ final class SkinArt {
         return g;
     }
 
-    /** Rectangle with rounded corners (visit scheduling cards, tiles, bars). */
+    /** Rectangle with rounded corners for shared app surfaces. */
     static GradientDrawable round(int fill, int strokePx, int stroke, int radiusPx) {
         GradientDrawable g = rect(fill, strokePx, stroke);
         g.setCornerRadius(radiusPx);
         return g;
-    }
-
-    private static GradientDrawable dot(int color) {
-        GradientDrawable g = new GradientDrawable();
-        g.setShape(GradientDrawable.OVAL);
-        g.setColor(color);
-        return g;
-    }
-
-    /** A surface a little lighter than the card (the wheel band and the empty part of fill bars). */
-    private static int raised(AppTheme t) {
-        float a = 0.08f;
-        return Color.argb(255,
-                Math.round(Color.red(t.card) + (Color.red(t.txt) - Color.red(t.card)) * a),
-                Math.round(Color.green(t.card) + (Color.green(t.txt) - Color.green(t.card)) * a),
-                Math.round(Color.blue(t.card) + (Color.blue(t.txt) - Color.blue(t.card)) * a));
     }
 
     private static Drawable withStartBar(int fill, int bar, int widthPx) {

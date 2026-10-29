@@ -21,6 +21,7 @@ public class LandingActivity extends AppCompatActivity {
         // Already logged in from a previous session? Skip straight to the app.
         if (viewModel.isLoggedIn()) {
             Intent intent = new Intent(this, MemberMainActivity.class);
+            forwardNotificationTap(intent);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             finish();
@@ -44,5 +45,21 @@ public class LandingActivity extends AppCompatActivity {
                 startActivity(new Intent(this, RegisterActivity.class)));
         loginButton.setOnClickListener(v ->
                 startActivity(new Intent(this, LoginActivity.class)));
+    }
+
+    /**
+     * When the app was closed, Android shows the push itself and a tap opens this launcher screen with the
+     * push data as extras ("target", "nid", "uid"). Pass them on so the main screen opens the right tab,
+     * but only if the push was meant for the member who is signed in on this phone.
+     */
+    private void forwardNotificationTap(Intent main) {
+        Intent tap = getIntent();
+        String target = tap == null ? null : tap.getStringExtra("target");
+        if (target == null) return;
+        String forUid = tap.getStringExtra("uid");
+        com.google.firebase.auth.FirebaseUser user = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || (forUid != null && !forUid.equals(user.getUid()))) return;
+        main.putExtra(com.example.fitsync.notify.NotificationHelper.EXTRA_TARGET, target);
+        main.putExtra(com.example.fitsync.notify.NotificationHelper.EXTRA_NOTIFICATION_ID, tap.getStringExtra("nid"));
     }
 }

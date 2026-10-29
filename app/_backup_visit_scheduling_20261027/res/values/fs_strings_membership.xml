@@ -1,0 +1,70 @@
+<resources>
+    <!-- Membership status card (Home) -->
+    <string name="ms_label">Membership</string>
+    <string name="ms_loading">Checking your membership...</string>
+    <string name="ms_active">Active</string>
+    <string name="ms_expiring">Expiring soon</string>
+    <string name="ms_expired">Expired</string>
+    <string name="ms_none">No Active Membership</string>
+    <string name="ms_pending">Pending payment</string>
+    <string name="ms_inactive">Account inactive</string>
+    <string name="ms_plan_expires">%1$s · expires %2$s</string>
+    <string name="ms_expires_in">Expires %1$s · %2$d day(s) left</string>
+    <string name="ms_expires_today">Expires today (%1$s)</string>
+    <string name="ms_expired_on">%1$s ended on %2$s</string>
+    <string name="ms_none_body">Get a plan to start training.</string>
+    <string name="ms_pending_body">Your request for %1$s is waiting for payment verification. Your membership becomes active once the gym confirms your payment.</string>
+    <string name="ms_pending_generic">Your membership request is waiting for payment verification. Your membership becomes active once the gym confirms your payment.</string>
+    <string name="ms_renewal_pending">Renewal pending payment verification.</string>
+    <string name="ms_inactive_body">Your account is inactive. Please contact the front desk.</string>
+    <string name="ms_btn_purchase">Purchase Membership</string>
+    <string name="ms_btn_renew">Renew Membership</string>
+
+    <!-- Plans carousel -->
+    <string name="plans_title">Membership plans</string>
+    <string name="plans_loading">Loading plans...</string>
+    <string name="plans_empty">No membership plans are available yet. Please check back soon.</string>
+    <string name="plans_error">Couldn\'t load membership plans. Check your connection and try again.</string>
+    <string name="plans_retry">Try again</string>
+    <string name="plans_page">%1$d / %2$d</string>
+    <string name="plan_no_details">Unlimited gym access for %1$s</string>
+
+    <!-- Purchase placeholder -->
+    <string name="buy_back">&lt; BACK</string>
+    <string name="buy_title">Choose a plan</string>
+    <string name="buy_hint">Pick the membership you want. Prices come straight from the gym\'s rate board.</string>
+    <string name="buy_selected">Selected: %1$s · %2$s</string>
+    <string name="buy_none_selected">Select a plan above</string>
+    <string name="buy_continue">Continue</string>
+    <string name="buy_tap_to_select">TAP TO SELECT</string>
+    <string name="buy_is_selected">SELECTED</string>
+
+    <!-- Gym card (Home) and Gym Details -->
+    <string name="gym_card_title">Bright Fitness</string>
+    <string name="gym_card_body">Hours, location, coaches and equipment</string>
+    <string name="gym_card_cta">View gym details</string>
+    <string name="gym_back">&lt; BACK</string>
+    <string name="gym_title">Gym details</string>
+    <string name="gym_photos">Photos</string>
+    <string name="gym_no_photos">No photos added yet.</string>
+    <string name="gym_hours">Operating hours</string>
+    <string name="gym_hours_weekdays">Weekdays</string>
+    <string name="gym_hours_weekend">Saturday–Sunday</string>
+    <string name="gym_default_weekdays">6:00 AM–10:00 PM</string>
+    <string name="gym_default_weekend">8:00 AM–6:00 PM</string>
+    <string name="gym_contact">Contact number</string>
+    <string name="gym_contact_missing">[Placeholder] Contact number not set yet</string>
+    <string name="gym_equipment">Equipment</string>
+    <string name="gym_equipment_missing">[Placeholder] Equipment list not added yet</string>
+    <string name="gym_amenities">Amenities</string>
+    <string name="gym_amenities_missing">[Placeholder] Amenities not added yet</string>
+    <string name="gym_coaches">Available coaches</string>
+    <string name="gym_coaches_missing">[Placeholder] Coaches not added yet</string>
+    <string name="gym_location">Address and map</string>
+    <string name="gym_address_missing">[Placeholder] Address not set yet</string>
+    <string name="gym_open_map">Open in Maps</string>
+    <string name="gym_map_missing">Map unavailable until an address or coordinates are added.</string>
+    <string name="gym_no_map_app">Couldn\'t open a maps app on this device.</string>
+    <string name="gym_no_dialer">Couldn\'t open the phone app on this device.</string>
+    <string name="gym_load_error">Couldn\'t load the latest gym details. Showing what we have.</string>
+</resources>

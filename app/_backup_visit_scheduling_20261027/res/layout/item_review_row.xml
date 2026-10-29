@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One line of the review / booked card: muted label on the left, value on the right, hairline below. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp">
+
+        <TextView
+            android:id="@+id/reviewLabelText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/schibstedgrotesk_regular"
+            android:textColor="@color/fs_muted"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/reviewValueText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/schibstedgrotesk_semibold"
+            android:textColor="@color/fs_text"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/reviewDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/fs_line" />
+</LinearLayout>

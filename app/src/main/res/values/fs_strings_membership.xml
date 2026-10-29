@@ -6,7 +6,7 @@
     <string name="ms_expiring">Expiring soon</string>
     <string name="ms_expired">Expired</string>
     <string name="ms_none">No Active Membership</string>
-    <string name="ms_pending">Pending payment</string>
+    <string name="ms_pending">Pending payment</string>/stat
     <string name="ms_inactive">Account inactive</string>
     <string name="ms_plan_expires">%1$s · expires %2$s</string>
     <string name="ms_expires_in">Expires %1$s · %2$d day(s) left</string>

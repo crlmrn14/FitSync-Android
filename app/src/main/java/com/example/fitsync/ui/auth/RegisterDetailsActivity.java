@@ -3,6 +3,8 @@ package com.example.fitsync.ui.auth;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
@@ -11,6 +13,7 @@ import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -25,10 +28,12 @@ import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.LinkedHashMap;
+import java.util.Arrays;
+import java.util.Locale;
 import java.util.Map;
 
 /**
- * Registration step 2 of 2: "More about you".
+ * Registration steps 2–4: personal, contact and address details.
  * The account is created here (not on step 1) so nobody ends up with half a profile.
  * Every field is required; a problem is shown in red under the field (no pop-ups).
  */
@@ -47,9 +52,17 @@ public class RegisterDetailsActivity extends AppCompatActivity {
     private EditText provinceInput, cityInput, barangayInput;
     private AutoCompleteTextView genderInput, regionInput;
     private Button registerButton;
+    private Button previousButton;
     private ProgressBar progressBar;
+    private ProgressBar stepProgressBar;
     private TextView formError;
+    private TextView stepProgressLabel;
+    private TextView stepNumber;
+    private TextView stepSticker;
+    private TextView addressSectionTitle;
+    private TextInputLayout emailLayout;
     private ScrollView scrollView;
+    private int page;
 
     // field key (FormUtils.FIRST_NAME ...) -> the box that shows its error, in screen order
     private final Map<String, TextInputLayout> layouts = new LinkedHashMap<>();
@@ -72,6 +85,7 @@ public class RegisterDetailsActivity extends AppCompatActivity {
         firstNameInput = findViewById(R.id.firstNameInput);
         lastNameInput = findViewById(R.id.lastNameInput);
         EditText emailInput = findViewById(R.id.emailInput);
+        emailLayout = findViewById(R.id.emailLayout);
         phoneInput = findViewById(R.id.phoneInput);
         birthdateInput = findViewById(R.id.birthdateInput);
         genderInput = findViewById(R.id.genderInput);
@@ -80,8 +94,14 @@ public class RegisterDetailsActivity extends AppCompatActivity {
         cityInput = findViewById(R.id.cityInput);
         barangayInput = findViewById(R.id.barangayInput);
         registerButton = findViewById(R.id.registerButton);
+        previousButton = findViewById(R.id.previousButton);
         progressBar = findViewById(R.id.progressBar);
         formError = findViewById(R.id.formError);
+        stepProgressBar = findViewById(R.id.stepProgressBar);
+        stepProgressLabel = findViewById(R.id.stepProgressLabel);
+        stepNumber = findViewById(R.id.stepNumber);
+        stepSticker = findViewById(R.id.stepSticker);
+        addressSectionTitle = findViewById(R.id.addressSectionTitle);
         TextView backLink = findViewById(R.id.backLink);
         TextInputLayout birthdateLayout = findViewById(R.id.birthdateLayout);
 
@@ -120,12 +140,27 @@ public class RegisterDetailsActivity extends AppCompatActivity {
         // Birthdate can be typed (MM/DD/YYYY) OR picked from the calendar icon
         birthdateLayout.setEndIconOnClickListener(v -> showDatePicker());
 
-        registerButton.setOnClickListener(v -> submit());
-        backLink.setOnClickListener(v -> finish()); // back to step 1
+        registerButton.setOnClickListener(v -> continueRegistration());
+        previousButton.setOnClickListener(v -> showPage(page - 1));
+        backLink.setOnClickListener(v -> {
+            if (page > 0) showPage(page - 1);
+            else finish();
+        });
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (page > 0) showPage(page - 1);
+                else finish();
+            }
+        });
+
+        page = savedInstanceState == null ? 0 : savedInstanceState.getInt("registrationPage", 0);
+        showPage(page);
 
         viewModel.isLoading().observe(this, loading -> {
             progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
             registerButton.setEnabled(!loading);
+            previousButton.setEnabled(!loading);
         });
         // Errors from Firebase (e.g. "email already in use") show in red above the button
         viewModel.getError().observe(this, message -> FormUtils.showBanner(formError, message));
@@ -144,20 +179,81 @@ public class RegisterDetailsActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putInt("registrationPage", page);
+        super.onSaveInstanceState(outState);
+    }
+
+    private void continueRegistration() {
+        if (page == 2) {
+            submit();
+            return;
+        }
+
+        User details = collectDetails();
+        Map<String, String> errors = viewModel.validateDetails(details);
+        String[] fields = fieldsForPage(page);
+        TextInputLayout firstWithError = null;
+        for (String key : fields) {
+            TextInputLayout layout = layouts.get(key);
+            String message = errors.get(key);
+            FormUtils.setError(layout, message);
+            if (message != null && firstWithError == null) firstWithError = layout;
+        }
+        if (firstWithError != null) {
+            scrollTo(firstWithError);
+            return;
+        }
+        showPage(page + 1);
+    }
+
+    private void showPage(int nextPage) {
+        View focused = getCurrentFocus();
+        if (focused != null) {
+            InputMethodManager keyboard = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (keyboard != null) keyboard.hideSoftInputFromWindow(focused.getWindowToken(), 0);
+            focused.clearFocus();
+        }
+        page = Math.max(0, Math.min(2, nextPage));
+        String[] visibleFields = fieldsForPage(page);
+        for (Map.Entry<String, TextInputLayout> entry : layouts.entrySet()) {
+            setFieldVisible(entry.getValue(), Arrays.asList(visibleFields).contains(entry.getKey()));
+        }
+        setFieldVisible(emailLayout, page == 1);
+        addressSectionTitle.setVisibility(page == 2 ? View.VISIBLE : View.GONE);
+        previousButton.setVisibility(page == 0 ? View.GONE : View.VISIBLE);
+        registerButton.setText(page == 2 ? R.string.reg_create : R.string.reg_next);
+
+        int step = page + 2;
+        int label = page == 0 ? R.string.reg_page_about
+                : page == 1 ? R.string.reg_page_contact : R.string.reg_page_address;
+        stepProgressLabel.setText(getString(R.string.reg_progress, step, getString(label)));
+        stepProgressBar.setProgress(step);
+        stepNumber.setText(String.format(Locale.US, "%02d", step));
+        stepSticker.setText(getString(R.string.reg_step_sticker, step));
+        formError.setVisibility(View.GONE);
+        scrollView.post(() -> scrollView.smoothScrollTo(0, 0));
+    }
+
+    private static String[] fieldsForPage(int page) {
+        if (page == 0) return new String[]{FormUtils.FIRST_NAME, FormUtils.LAST_NAME,
+                FormUtils.BIRTHDATE, FormUtils.GENDER};
+        if (page == 1) return new String[]{FormUtils.PHONE};
+        return new String[]{FormUtils.REGION, FormUtils.PROVINCE, FormUtils.CITY, FormUtils.BARANGAY};
+    }
+
+    private static void setFieldVisible(TextInputLayout layout, boolean visible) {
+        if (layout == null) return;
+        layout.setVisibility(visible ? View.VISIBLE : View.GONE);
+        ViewGroup parent = (ViewGroup) layout.getParent();
+        int index = parent.indexOfChild(layout);
+        if (index > 0) parent.getChildAt(index - 1).setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
     private void submit() {
         FormUtils.showBanner(formError, null);
-
-        User details = new User();
-        details.setFirstName(firstNameInput.getText().toString().trim());
-        details.setLastName(lastNameInput.getText().toString().trim());
-        details.setPhone(phoneInput.getText().toString());
-        details.setBirthdate(birthdateInput.getText().toString()); // converted in the ViewModel
-        details.setGender(genderInput.getText().toString());
-        details.setRegion(regionInput.getText().toString());
-        details.setProvince(provinceInput.getText().toString());
-        details.setCity(cityInput.getText().toString());
-        details.setBarangay(barangayInput.getText().toString());
-
+        User details = collectDetails();
         Map<String, String> errors = viewModel.validateDetails(details);
 
         // Show a message under every field that has a problem, clear the rest
@@ -173,6 +269,20 @@ public class RegisterDetailsActivity extends AppCompatActivity {
             return;
         }
         viewModel.register(email, password, details);
+    }
+
+    private User collectDetails() {
+        User details = new User();
+        details.setFirstName(firstNameInput.getText().toString().trim());
+        details.setLastName(lastNameInput.getText().toString().trim());
+        details.setPhone(phoneInput.getText().toString());
+        details.setBirthdate(birthdateInput.getText().toString()); // converted in the ViewModel
+        details.setGender(genderInput.getText().toString());
+        details.setRegion(regionInput.getText().toString());
+        details.setProvince(provinceInput.getText().toString());
+        details.setCity(cityInput.getText().toString());
+        details.setBarangay(barangayInput.getText().toString());
+        return details;
     }
 
     private void scrollTo(View target) {

@@ -1,0 +1,226 @@
+Current rules published on firestore:
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Member profiles - written by the Android app, read by the admin website.
+    // The admin website uses the service account, which bypasses these rules.
+    match /users/{uid} {
+
+      allow read: if request.auth != null
+                  && request.auth.uid == uid;
+
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.data.role == 'member'
+                    && request.resource.data.accountStatus == 'active';
+
+      // Approved profile fields + the pending membership request flag
+      // + face check-in fields (profile picture URL and consent switch).
+      // Membership activation remains admin/server-only.
+      allow update: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly([
+                           'firstName',
+                           'lastName',
+                           'region',
+                           'province',
+                           'city',
+                           'barangay',
+                           'updatedAt',
+                           'membershipRequestStatus',
+                           'membershipRequestPlan',
+                           'photoUrl',
+                           'faceConsent'
+                         ])
+                    && (
+                      !request.resource.data.diff(resource.data).affectedKeys()
+                           .hasAny(['membershipRequestStatus'])
+                      || request.resource.data.membershipRequestStatus == 'pending'
+                    )
+                    // faceConsent must be true or false
+                    && (
+                      !request.resource.data.diff(resource.data).affectedKeys()
+                           .hasAny(['faceConsent'])
+                      || request.resource.data.faceConsent is bool
+                    )
+                    // photoUrl must be a small base64 JPEG ("data:image/jpeg;base64,...").
+                    // The app shrinks it to under ~250 KB; 400000 characters keeps the document well
+                    // under Firestore's 1 MiB limit.
+                    && (
+                      !request.resource.data.diff(resource.data).affectedKeys()
+                           .hasAny(['photoUrl'])
+                      || (request.resource.data.photoUrl is string
+                          && request.resource.data.photoUrl.size() < 400000
+                          && request.resource.data.photoUrl.matches('data:image/jpeg;base64,.*'))
+                    );
+
+      allow delete: if false;
+    }
+
+    // Payment requests: a member creates one (status must be 'pending') and
+    // reads only their own. Only the admin website can change or delete them.
+    match /requests/{code} {
+      allow read: if request.auth != null
+                  && resource.data.uid == request.auth.uid;
+
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'pending';
+
+      allow update, delete: if false;
+    }
+
+    // ---------- Visits + hourly slots (40 places per hour) ----------
+    // visits/{uid}_{yyyy-MM-dd}_{HH}  (older visits: {uid}_{yyyy-MM-dd}_{HHmm})
+    // slots/{yyyy-MM-dd}_{HH}         { date, hour, count, updatedAt }
+    // The app books / cancels a visit and moves the slot counter in ONE transaction. These rules make
+    // sure the two always move together, so nobody can skip the counter or go past 40.
+    // The admin website uses the service account and bypasses these rules.
+
+    function isAdminSite() {
+      return request.auth != null && request.auth.token.get('admin', false) == true;
+    }
+    function slotPath(slotKey) {
+      return /databases/$(database)/documents/slots/$(slotKey);
+    }
+    function slotCountBefore(slotKey) {
+      return exists(slotPath(slotKey)) ? get(slotPath(slotKey)).data.count : 0;
+    }
+    // the counter goes up by exactly one in this same write, and stays within 40
+    function takesPlace(slotKey) {
+      return existsAfter(slotPath(slotKey))
+          && getAfter(slotPath(slotKey)).data.count == slotCountBefore(slotKey) + 1
+          && getAfter(slotPath(slotKey)).data.count <= 40;
+    }
+    // the counter goes down by one (never below 0) in this same write, or there is no counter
+    function givesBack(slotKey) {
+      return !exists(slotPath(slotKey))
+          || getAfter(slotPath(slotKey)).data.count
+               == (slotCountBefore(slotKey) > 0 ? slotCountBefore(slotKey) - 1 : 0);
+    }
+    function slotKeyOf(data) {
+      return data.date + '_' + (data.slotHour < 10 ? '0' : '') + string(data.slotHour);
+    }
+    function myVisitPath(slotId) {
+      return /databases/$(database)/documents/visits/$(request.auth.uid + '_' + slotId);
+    }
+    function bookedBefore(slotId) {
+      return exists(myVisitPath(slotId)) && get(myVisitPath(slotId)).data.status == 'scheduled';
+    }
+    function bookedAfter(slotId) {
+      return existsAfter(myVisitPath(slotId)) && getAfter(myVisitPath(slotId)).data.status == 'scheduled';
+    }
+
+    match /visits/{visitId} {
+      // Own visits only. The "does it exist yet?" check used when scheduling
+      // reads a document that is not there, so allow that for the member's own id pattern.
+      allow read: if request.auth != null
+                  && ( (resource != null && resource.data.userId == request.auth.uid)
+                       || (resource == null && visitId.matches(request.auth.uid + '_.*')) );
+      allow read: if isAdminSite();                        // live refresh on the admin website
+
+      // New booking: id = uid_slotKey, and the slot counter takes one place in the same transaction.
+      allow create: if request.auth != null
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.status == 'scheduled'
+                    && request.resource.data.slotHour is int
+                    && request.resource.data.slotKey == slotKeyOf(request.resource.data)
+                    && visitId == request.auth.uid + '_' + request.resource.data.slotKey
+                    && takesPlace(request.resource.data.slotKey);
+
+      // Your own visit only (never change who owns it):
+      //  - cancel a scheduled visit -> its place goes back to the slot
+      //  - book again a cancelled visit in the same hour (any minute) -> takes a place again
+      allow update: if request.auth != null
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid
+                    && request.resource.data.date == resource.data.date
+                    && request.resource.data.status in ['scheduled', 'cancelled']
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['status', 'time', 'scheduledAt', 'slotKey', 'slotHour', 'createdAt', 'updatedAt',
+                                   'mid', 'slot', 'st', 'by'])
+                    && (
+                      ( request.resource.data.status == 'cancelled'
+                        && resource.data.status == 'scheduled'
+                        && (!('slotKey' in resource.data) || givesBack(resource.data.slotKey)) )
+                      ||
+                      ( request.resource.data.status == 'scheduled'
+                        && resource.data.status == 'cancelled'
+                        && request.resource.data.slotHour is int
+                        && request.resource.data.slotKey == slotKeyOf(request.resource.data)
+                        && visitId == request.auth.uid + '_' + request.resource.data.slotKey
+                        && takesPlace(request.resource.data.slotKey) )
+                    );
+
+      allow delete: if false;
+    }
+
+    match /slots/{slotId} {
+      allow read: if request.auth != null;                 // members see 06/40; no private data
+
+      // first booking of an hour: count 1, and the member's own visit for that hour becomes scheduled
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(['date', 'hour', 'count', 'updatedAt'])
+                    && request.resource.data.hour is int
+                    && slotId == request.resource.data.date + '_'
+                                 + (request.resource.data.hour < 10 ? '0' : '') + string(request.resource.data.hour)
+                    && request.resource.data.count == 1
+                    && !bookedBefore(slotId) && bookedAfter(slotId);
+
+      // +1 together with the member's own booking, -1 together with their cancel, within 0..40
+      allow update: if request.auth != null
+                    && request.resource.data.keys().hasOnly(['date', 'hour', 'count', 'updatedAt'])
+                    && request.resource.data.date == resource.data.date
+                    && request.resource.data.hour == resource.data.hour
+                    && request.resource.data.count >= 0
+                    && request.resource.data.count <= 40
+                    && (
+                      ( request.resource.data.count == resource.data.count + 1
+                        && !bookedBefore(slotId) && bookedAfter(slotId) )
+                      || ( request.resource.data.count == resource.data.count - 1
+                        && bookedBefore(slotId) && !bookedAfter(slotId) )
+                      || ( request.resource.data.count == 0 && resource.data.count == 0
+                        && bookedBefore(slotId) && !bookedAfter(slotId) )
+                    );
+
+      allow delete: if false;
+    }
+
+    // Membership plans (admin Rates page). Read-only for members.
+    match /rates/{rateId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Gym information displayed in the app. Read-only for members.
+    match /settings/gymInfo {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // Member-app theme published by the admin website (Appearance > Member app): ONE small document with colours,
+    // button style and (optionally) a background picture. Public on purpose: the sign-in screens use it before login.
+    // No private data. Written only by the website (service account).
+    match /settings/appTheme {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Live gym occupancy: ONE small document the website re-counts (people inside, capacity). No private data.
+    match /settings/occupancy {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // faces/{memberId} (face templates) is NOT listed here on purpose: the catch-all below keeps it
+    // closed to the app. Only the admin website (service account) reads and writes it.
+
+    // Everything else is server-only (admin website service account bypasses rules).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

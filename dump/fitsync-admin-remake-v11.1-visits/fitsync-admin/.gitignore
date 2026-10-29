@@ -1,0 +1,5 @@
+/assets/vendor/
+firebase-service-account*.json
+*.log
+.env
+.DS_Store

@@ -4,6 +4,7 @@ import com.example.fitsync.data.model.GymInfo;
 import com.example.fitsync.data.model.MembershipPlan;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.GeoPoint;
 import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
 
@@ -80,8 +81,16 @@ public class MembershipRepository {
                         info.phone = text(doc, "phone");
                         info.hoursWeekdays = text(doc, "hoursWeekdays");
                         info.hoursWeekend = text(doc, "hoursWeekend");
-                        info.latitude = doc.getDouble("latitude");
-                        info.longitude = doc.getDouble("longitude");
+                        info.latitude = coordinate(doc, "latitude", "lat");
+                        info.longitude = coordinate(doc, "longitude", "lng");
+                        // Also accept a single GeoPoint field if the admin site saves one
+                        if (!info.hasCoordinates()) {
+                            Object point = doc.get("location");
+                            if (point instanceof GeoPoint) {
+                                info.latitude = ((GeoPoint) point).getLatitude();
+                                info.longitude = ((GeoPoint) point).getLongitude();
+                            }
+                        }
                         info.photos = list(doc, "photos");
                         info.equipment = list(doc, "equipment");
                         info.amenities = list(doc, "amenities");
@@ -93,6 +102,27 @@ public class MembershipRepository {
 
     private static long number(Object value, long fallback) {
         return value instanceof Number ? ((Number) value).longValue() : fallback;
+    }
+
+    /**
+     * Reads a coordinate saved as a number OR as text (e.g. "14.5547"). doc.getDouble() would
+     * throw on a text value, so it is not used here. Returns null when missing or invalid.
+     */
+    private static Double coordinate(DocumentSnapshot doc, String field, String altField) {
+        Object raw = doc.get(field);
+        if (raw == null) raw = doc.get(altField);
+        Double value = null;
+        if (raw instanceof Number) {
+            value = ((Number) raw).doubleValue();
+        } else if (raw instanceof String) {
+            try {
+                value = Double.parseDouble(((String) raw).trim());
+            } catch (NumberFormatException ignored) {
+                value = null;
+            }
+        }
+        if (value == null || value.isNaN() || value.isInfinite()) return null;
+        return value;
     }
 
     private static String text(DocumentSnapshot doc, String field) {

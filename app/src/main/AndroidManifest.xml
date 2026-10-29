@@ -5,7 +5,13 @@
     <!-- Needed to talk to Firebase -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Camera for the QR scanner. Not required, so the app still installs on devices without one. -->
+    <!-- Android 13+: ask before showing phone notifications (the in-app notification center works without it) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Set the phone's own visit / membership reminders again after a restart -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Camera for face login. Not required, so the app still installs on devices without one. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature
         android:name="android.hardware.camera"
@@ -81,7 +87,12 @@
             android:name=".ui.home.MemberMainActivity"
             android:exported="false" />
 
-        <!-- Attendance: Scanner + My QR -->
+        <!-- Equipment details (from the Equipment tab or an equipment notification) -->
+        <activity
+            android:name=".ui.equipment.EquipmentDetailActivity"
+            android:exported="false" />
+
+        <!-- Attendance: My QR (view only) -->
         <activity
             android:name=".ui.attendance.AttendanceActivity"
             android:exported="false" />
@@ -91,11 +102,6 @@
             android:name=".ui.profile.ProfileDetailsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-
-        <!-- Gym details (hours, contact, coaches, map) -->
-        <activity
-            android:name=".ui.gym.GymDetailsActivity"
-            android:exported="false" />
 
         <!-- Membership purchase flow -->
         <activity
@@ -113,6 +119,47 @@
         <activity
             android:name=".ui.membership.MembershipResultActivity"
             android:exported="false" />
+
+        <!-- Notification center (bell icon) -->
+        <activity
+            android:name=".ui.notifications.NotificationsActivity"
+            android:exported="false" />
+
+        <!-- Used when Android shows a push itself (app closed): icon, colour and fallback channel -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_bell" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/fs_yellow" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="fs_announcements_v2" />
+
+        <!-- Receives push messages from Firebase Cloud Messaging (sent only by the admin server) -->
+        <service
+            android:name=".notify.FitSyncMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Reminder alarms scheduled on the phone (visit 1 day / 1 hour, membership expiry) -->
+        <receiver
+            android:name=".notify.ReminderReceiver"
+            android:exported="false" />
+
+        <!-- Re-sets those alarms after a restart or app update -->
+        <receiver
+            android:name=".notify.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
 
         <!-- Lets the camera app save the profile selfie (face check-in) -->
         <provider

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One "free right now instead" tile: name + green Available -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:background="@drawable/bg_vs_card"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:tag="skin:bg_vs_card">
+
+    <TextView
+        android:id="@+id/eqAltName"
+        style="@style/Eq.Name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <View
+            android:id="@+id/eqAltDot"
+            android:layout_width="7dp"
+            android:layout_height="7dp" />
+
+        <TextView
+            android:id="@+id/eqAltStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:fontFamily="@font/chivomono_semibold"
+            android:text="@string/eq_st_available"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

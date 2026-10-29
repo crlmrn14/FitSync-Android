@@ -2,10 +2,12 @@ package com.example.fitsync.util;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 import androidx.security.crypto.EncryptedSharedPreferences;
 import androidx.security.crypto.MasterKey;
 
+import java.security.KeyStore;
 import java.util.Locale;
 
 /**
@@ -15,12 +17,43 @@ import java.util.Locale;
  */
 public final class FaceVault {
 
-    private static final String FILE = "fitsync_face_vault";
+    private static final String FILE = "fitsync_face_vault";   // excluded from backups (res/xml/backup_rules.xml, data_extraction_rules.xml)
+    private static final String TAG = "FaceLogin";
+    private static final String MASTER_KEY_ALIAS = "_androidx_security_master_key_";   // MasterKey.Builder's default key name
 
     private FaceVault() { }
 
+    /**
+     * Opens the vault. If it cannot be opened (for example the file came back from a backup or a
+     * reinstall but the phone's key that unlocks it did not), it is wiped and started again empty, so
+     * the next password login can enrol the face again instead of face login staying broken forever.
+     */
     private static SharedPreferences prefs(Context context) throws Exception {
         Context app = context.getApplicationContext();
+        synchronized (FaceVault.class) {
+            try {
+                return open(app);
+            } catch (Exception first) {
+                Log.w(TAG, "face vault unreadable, starting a new one", first);
+                app.deleteSharedPreferences(FILE);
+            }
+            try {
+                return open(app);
+            } catch (Exception second) {
+                // the phone's key itself is unusable: remove it too (only this vault uses it), then try once more
+                Log.w(TAG, "face vault key unusable, creating a new key", second);
+                app.deleteSharedPreferences(FILE);
+                try {
+                    KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
+                    ks.load(null);
+                    ks.deleteEntry(MASTER_KEY_ALIAS);
+                } catch (Exception ignored) { }
+                return open(app);
+            }
+        }
+    }
+
+    private static SharedPreferences open(Context app) throws Exception {
         MasterKey key = new MasterKey.Builder(app).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build();
         return EncryptedSharedPreferences.create(app, FILE, key,
                 EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,

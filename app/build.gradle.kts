@@ -51,14 +51,16 @@ dependencies {
     implementation(libs.firebase.database)
 
     implementation(libs.firebase.firestore)
+    // Push notifications (Firebase Cloud Messaging). Version comes from the Firebase BoM above.
+    implementation(libs.firebase.messaging)
 
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 
+    // Draws the member QR (generation only; there is no QR scanner in the app)
     implementation("com.google.zxing:core:3.5.4")
-    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 
 
     val camerax = "1.3.4"

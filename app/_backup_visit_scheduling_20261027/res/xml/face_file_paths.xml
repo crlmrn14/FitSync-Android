@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lets the camera app save a selfie into cache/selfies/ (see FileProvider in AndroidManifest.xml). -->
+<paths>
+    <cache-path name="selfies" path="selfies/" />
+</paths>

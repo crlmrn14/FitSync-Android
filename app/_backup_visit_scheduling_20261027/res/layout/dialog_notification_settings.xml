@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Optional notification switches. Same frame as the logout dialog. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_dialog"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:tag="skin:bg_dialog">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="4dp"
+                android:layout_height="24dp"
+                android:background="@color/fs_yellow" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="@font/bigshoulders_black"
+                android:letterSpacing="0.05"
+                android:text="@string/notif_prefs_title"
+                android:textAllCaps="true"
+                android:textColor="@color/fs_text"
+                android:textSize="26sp" />
+        </LinearLayout>
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/prefVisitSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:enabled="false"
+            android:fontFamily="@font/chivomono_regular"
+            android:text="@string/notif_pref_visits"
+            android:textColor="@color/fs_text"
+            android:textSize="14sp" />
+
+        <TextView
+            style="@style/Vs.LabelMuted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/notif_pref_visits_note" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/prefCrowdSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:enabled="false"
+            android:fontFamily="@font/chivomono_regular"
+            android:text="@string/notif_pref_crowd"
+            android:textColor="@color/fs_text"
+            android:textSize="14sp" />
+
+        <TextView
+            style="@style/Vs.LabelMuted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/notif_pref_crowd_note" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/prefPromotionsSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:enabled="false"
+            android:fontFamily="@font/chivomono_regular"
+            android:text="@string/notif_pref_promotions"
+            android:textColor="@color/fs_text"
+            android:textSize="14sp" />
+
+        <TextView
+            style="@style/Vs.LabelMuted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/notif_pref_promotions_note" />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/prefWorkoutSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:enabled="false"
+            android:fontFamily="@font/chivomono_regular"
+            android:text="@string/notif_pref_workout"
+            android:textColor="@color/fs_text"
+            android:textSize="14sp" />
+
+        <TextView
+            style="@style/Vs.LabelMuted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/notif_pref_workout_note" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:fontFamily="@font/chivomono_regular"
+            android:lineSpacingExtra="3dp"
+            android:text="@string/notif_prefs_always"
+            android:textColor="@color/fs_muted"
+            android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/prefsDoneButton"
+            style="@style/Fs.Button.Ghost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/notif_prefs_done"
+            android:textSize="20sp" />
+    </LinearLayout>
+</ScrollView>

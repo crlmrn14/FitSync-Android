@@ -190,7 +190,7 @@
         <item name="android:background">@drawable/bg_nav_bar</item>
         <item name="android:minHeight">68dp</item>
         <item name="elevation">0dp</item>
-        <item name="labelVisibilityMode">labeled</item>
+        <item name="labelVisibilityMode">unlabeled</item>
         <item name="itemIconTint">@color/fs_nav_item</item>
         <item name="itemTextColor">@color/fs_nav_item</item>
         <item name="itemBackground">@drawable/bg_nav_item</item>
@@ -201,20 +201,13 @@
         <item name="itemPaddingBottom">10dp</item>
     </style>
 
-    <!-- ===== Visit scheduling redesign (layout from visit-scheduling-app-redesign.html) ===== -->
+    <!-- Shared typography for membership and notification screens -->
     <style name="Vs.Eyebrow" parent="">
         <item name="android:fontFamily">@font/schibstedgrotesk_semibold</item>
         <item name="android:textSize">12sp</item>
         <item name="android:letterSpacing">0.08</item>
         <item name="android:textAllCaps">true</item>
         <item name="android:textColor">@color/fs_muted</item>
-        <item name="android:includeFontPadding">false</item>
-    </style>
-    <style name="Vs.Title" parent="">
-        <item name="android:fontFamily">@font/schibstedgrotesk_semibold</item>
-        <item name="android:textSize">30sp</item>
-        <item name="android:letterSpacing">-0.025</item>
-        <item name="android:textColor">@color/fs_text</item>
         <item name="android:includeFontPadding">false</item>
     </style>
     <style name="Vs.LabelBold" parent="">
@@ -233,44 +226,53 @@
         <item name="android:lineSpacingMultiplier">1.25</item>
         <item name="android:textColor">@color/fs_muted</item>
     </style>
-    <style name="Vs.Button.Primary" parent="Fs.Button.Primary">
-        <item name="android:fontFamily">@font/schibstedgrotesk_semibold</item>
-        <item name="android:textSize">15sp</item>
-        <item name="android:letterSpacing">0</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="cornerRadius">14dp</item>
-    </style>
-    <style name="Vs.Button.Outline" parent="Fs.Button.GhostRed">
-        <item name="android:fontFamily">@font/schibstedgrotesk_semibold</item>
-        <item name="android:textSize">15sp</item>
-        <item name="android:letterSpacing">0</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="cornerRadius">14dp</item>
-        <item name="strokeColor">@color/fs_line</item>
-        <item name="strokeWidth">1dp</item>
-    </style>
-    <style name="Vs.Button.Quiet" parent="Widget.Material3.Button">
-        <item name="android:fontFamily">@font/schibstedgrotesk_semibold</item>
-        <item name="android:textSize">15sp</item>
-        <item name="android:letterSpacing">0</item>
-        <item name="android:textAllCaps">false</item>
+    <!-- Plans tab (MembershipStatusFragment) -->
+    <style name="Ms.Eyebrow" parent="Fs.Label" />
+    <style name="Ms.Title" parent="">
+        <item name="android:fontFamily">@font/bigshoulders_black</item>
+        <item name="android:textSize">40sp</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/fs_text</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-        <item name="backgroundTint">@color/fs_surface2</item>
-        <item name="cornerRadius">14dp</item>
-        <item name="rippleColor">@color/fs_line</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
-    <style name="Vs.Button.Danger" parent="Widget.Material3.Button">
-        <item name="android:fontFamily">@font/schibstedgrotesk_semibold</item>
+    <style name="Ms.TabBox" parent="">
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">bottom</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+    <style name="Ms.Tab" parent="">
+        <item name="android:gravity">center</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
         <item name="android:textSize">15sp</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/fs_muted</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+    <style name="Ms.LabelBold" parent="">
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/fs_text</item>
+    </style>
+    <style name="Ms.Body" parent="">
+        <item name="android:fontFamily">@font/chivomono_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineSpacingMultiplier">1.25</item>
+        <item name="android:textColor">@color/fs_muted</item>
+    </style>
+    <style name="Ms.Button.Pill" parent="Fs.Button.Primary">
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">17sp</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:textAllCaps">false</item>
-        <item name="android:textColor">@color/white</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="backgroundTint">@color/fs_red</item>
-        <item name="cornerRadius">14dp</item>
-        <item name="rippleColor">@color/white</item>
+        <item name="cornerRadius">29dp</item>
     </style>
 </resources>

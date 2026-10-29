@@ -1,0 +1,551 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =====================================================================
+    // HELPER FUNCTIONS
+    // =====================================================================
+
+    // Email verification check
+    function isVerified() {
+      return request.auth != null
+          && request.auth.token.email_verified == true;
+    }
+
+    // =====================================================================
+    // ADMIN WEBSITE (static site on Firebase Hosting, signs in with Firebase Auth)
+    // Keep the staff email lists in this file the same as admin_emails in public/js/config.js.
+    // A desk session is valid for 8 hours after sign-in (session_max_hours).
+    // =====================================================================
+
+    // (No email_verified check: staff logins are created by the owner in the Firebase console,
+    //  and the sign-in's second step is the emailed verification code.)
+    function deskEmail() {
+      return request.auth != null
+          && request.auth.token.get('auth_time', 0) * 1000 > request.time.toMillis() - 8 * 3600 * 1000;
+    }
+
+    // Admin and front-desk staff
+    function isStaff() {
+      return deskEmail()
+          && request.auth.token.email in ['brightfitness69@gmail.com', 'montag302@gmail.com', 'brightfitness69+test@gmail.com'];
+    }
+
+    // Admin only
+    function isAdmin() {
+      return deskEmail()
+          && request.auth.token.email in ['brightfitness69@gmail.com'];
+    }
+
+    // Admin website check (old custom claim, kept for older sessions)
+    function isAdminSite() {
+      return isStaff()
+          || (request.auth != null && request.auth.token.get('admin', false) == true);
+    }
+
+    // Slot capacity and transaction helpers
+    function slotPath(slotKey) {
+      return /databases/$(database)/documents/slots/$(slotKey);
+    }
+
+    function slotCountBefore(slotKey) {
+      return exists(slotPath(slotKey))
+          ? get(slotPath(slotKey)).data.count
+          : 0;
+    }
+
+    function takesPlace(slotKey) {
+      return existsAfter(slotPath(slotKey))
+          && getAfter(slotPath(slotKey)).data.count
+              == slotCountBefore(slotKey) + 1
+          && getAfter(slotPath(slotKey)).data.count <= 40;
+    }
+
+    function givesBack(slotKey) {
+      return !exists(slotPath(slotKey))
+          || getAfter(slotPath(slotKey)).data.count
+              == (slotCountBefore(slotKey) > 0
+                  ? slotCountBefore(slotKey) - 1
+                  : 0);
+    }
+
+    function slotKeyOf(data) {
+      return data.date + '_'
+          + (data.slotHour < 10 ? '0' : '')
+          + string(data.slotHour);
+    }
+
+    function myVisitPath(slotId) {
+      return /databases/$(database)/documents/visits/$(request.auth.uid + '_' + slotId);
+    }
+
+    function bookedBefore(slotId) {
+      return exists(myVisitPath(slotId))
+          && get(myVisitPath(slotId)).data.status == 'scheduled';
+    }
+
+    function bookedAfter(slotId) {
+      return existsAfter(myVisitPath(slotId))
+          && getAfter(myVisitPath(slotId)).data.status == 'scheduled';
+    }
+
+    // Optional notification switches (users/{uid}.notifPrefs)
+    function validNotifPrefs(p) {
+      return p is map
+          && p.keys().hasOnly([
+              'visitReminders', 'crowdAlerts', 'promotions', 'workoutReminders',
+              'equipmentAlerts', 'equipmentAll'
+          ])
+          && (!('visitReminders' in p) || p.visitReminders is bool)
+          && (!('equipmentAlerts' in p) || p.equipmentAlerts is bool)
+          && (!('equipmentAll' in p) || p.equipmentAll is bool)
+          && (!('crowdAlerts' in p) || p.crowdAlerts is bool)
+          && (!('promotions' in p) || p.promotions is bool)
+          && (!('workoutReminders' in p) || p.workoutReminders is bool);
+    }
+
+
+    // =====================================================================
+    // MEMBER PROFILES
+    // =====================================================================
+
+    match /users/{uid} {
+      // Members can read only their own profiles after email verification.
+      allow read: if isVerified()
+          && request.auth.uid == uid;
+
+      // Registration
+      allow create: if request.auth != null
+          && request.auth.uid == uid
+          && request.resource.data.role == 'member'
+          && request.resource.data.accountStatus == 'active'
+          && request.resource.data.keys().hasOnly([
+              'memberId', 'firstName', 'lastName', 'email', 'phone',
+              'birthdate', 'gender', 'region', 'province', 'city',
+              'barangay', 'role', 'accountStatus', 'createdAt', 'qrSecret'
+          ])
+          // Live attendance QR secret: optional at registration, 64 hex characters.
+          && (
+              !('qrSecret' in request.resource.data)
+              || (
+                  request.resource.data.qrSecret is string
+                  && request.resource.data.qrSecret.matches('^[0-9a-f]{64}$')
+              )
+          );
+
+      // Members can update only approved profile and request fields.
+      // Membership activation remains admin/server-only.
+      allow update: if isVerified()
+          && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly([
+                  'firstName', 'lastName', 'region', 'province',
+                  'city', 'barangay', 'updatedAt',
+                  'membershipRequestStatus', 'membershipRequestPlan',
+                  'photoUrl', 'faceConsent', 'qrSecret', 'notifPrefs'
+              ])
+          && (
+              !request.resource.data.diff(resource.data).affectedKeys()
+                  .hasAny(['membershipRequestStatus'])
+              || request.resource.data.membershipRequestStatus == 'pending'
+          )
+          && (
+              !request.resource.data.diff(resource.data).affectedKeys()
+                  .hasAny(['faceConsent'])
+              || request.resource.data.faceConsent is bool
+          )
+          // Live attendance QR secret: 64 hex characters, set ONCE (only while the profile has none).
+          // The admin website's qrLastStep field is not in the allowed list, so members cannot touch it.
+          && (
+              !request.resource.data.diff(resource.data).affectedKeys()
+                  .hasAny(['qrSecret'])
+              || (
+                  !('qrSecret' in resource.data)
+                  && request.resource.data.qrSecret is string
+                  && request.resource.data.qrSecret.matches('^[0-9a-f]{64}$')
+              )
+          )
+          // Notification switches: only the four OPTIONAL types, each true/false.
+          // Account, payment, membership and security notices have no switch, so they cannot be turned off.
+          && (
+              !request.resource.data.diff(resource.data).affectedKeys()
+                  .hasAny(['notifPrefs'])
+              || validNotifPrefs(request.resource.data.notifPrefs)
+          )
+          // Profile photo must be a base64 JPEG under 400,000 characters.
+          && (
+              !request.resource.data.diff(resource.data).affectedKeys()
+                  .hasAny(['photoUrl'])
+              || (
+                  request.resource.data.photoUrl is string
+                  && request.resource.data.photoUrl.size() < 400000
+                  && request.resource.data.photoUrl.matches(
+                      'data:image/jpeg;base64,.*'
+                  )
+              )
+          );
+
+      allow delete: if false;
+
+      // Admin website: staff read and edit every profile, only the admin removes one.
+      allow read, create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+
+    // =====================================================================
+    // PAYMENT REQUESTS
+    // =====================================================================
+
+    match /requests/{code} {
+      // Members can read only their own payment requests.
+      allow read: if request.auth != null
+          && resource.data.uid == request.auth.uid;
+
+      // Members can create their own pending request from the app.
+      // The app has no real payment gateway yet, so its payments are test payments (mock: true).
+      // A request never activates anything by itself: staff approve it on the App payments page,
+      // and reports leave test payments out of revenue.
+      allow create: if request.auth != null
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.source == 'app'
+          && request.resource.data.keys().hasOnly([
+              'uid', 'plan', 'rateId', 'status', 'createdAt', 'source', 'mock',
+              'method', 'channel', 'ref', 'amountShown'
+          ])
+          && (
+              !('mock' in request.resource.data)
+              || request.resource.data.mock is bool
+          );
+
+      // Only the admin website can modify payment requests.
+      allow read, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+
+    // =====================================================================
+    // SCHEDULED VISITS AND HOURLY SLOTS
+    // Maximum capacity: 40 people per hour
+    // =====================================================================
+
+    match /visits/{visitId} {
+      // Members can read their own visits.
+      // Also permits checking a not-yet-created document using their ID pattern.
+      allow read: if request.auth != null
+          && (
+              (
+                  resource != null
+                  && resource.data.userId == request.auth.uid
+              )
+              || (
+                  resource == null
+                  && visitId.matches(request.auth.uid + '_.*')
+              )
+          );
+
+      // Admin website access
+      allow read: if isAdminSite();
+
+      // Create a booking and increase the corresponding slot counter
+      // in the same transaction.
+      allow create: if request.auth != null
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.status == 'scheduled'
+          && request.resource.data.slotHour is int
+          && request.resource.data.slotKey
+              == slotKeyOf(request.resource.data)
+          && visitId == request.auth.uid
+              + '_' + request.resource.data.slotKey
+          && takesPlace(request.resource.data.slotKey);
+
+      // Members can cancel, reactivate or change the time of their own visits.
+      allow update: if request.auth != null
+          && resource.data.userId == request.auth.uid
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.date == resource.data.date
+          && request.resource.data.status in ['scheduled', 'cancelled']
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly([
+                  'status', 'time', 'scheduledAt', 'slotKey',
+                  'slotHour', 'createdAt', 'updatedAt',
+                  'mid', 'slot', 'st', 'by'
+              ])
+          && (
+              // Change the exact time of a scheduled visit inside the SAME hour slot.
+              // The slot counter does not change, so only these three fields may differ.
+              (
+                  request.resource.data.status == 'scheduled'
+                  && resource.data.status == 'scheduled'
+                  && request.resource.data.slotKey == resource.data.slotKey
+                  && request.resource.data.diff(resource.data).affectedKeys()
+                      .hasOnly(['time', 'scheduledAt', 'updatedAt'])
+              )
+              ||
+              // Cancel a scheduled visit and return its place.
+              (
+                  request.resource.data.status == 'cancelled'
+                  && resource.data.status == 'scheduled'
+                  && (
+                      !('slotKey' in resource.data)
+                      || givesBack(resource.data.slotKey)
+                  )
+              )
+              ||
+              // Reactivate a cancelled visit and take a place again.
+              (
+                  request.resource.data.status == 'scheduled'
+                  && resource.data.status == 'cancelled'
+                  && request.resource.data.slotHour is int
+                  && request.resource.data.slotKey
+                      == slotKeyOf(request.resource.data)
+                  && visitId == request.auth.uid
+                      + '_' + request.resource.data.slotKey
+                  && takesPlace(request.resource.data.slotKey)
+              )
+          );
+
+      allow delete: if false;
+    }
+
+
+    // Hourly slot capacity tracker
+    match /slots/{slotId} {
+      // Authenticated members can view hourly occupancy counts.
+      allow read: if request.auth != null;
+
+      // First booking for an hour creates the slot with count 1.
+      allow create: if request.auth != null
+          && request.resource.data.keys().hasOnly([
+              'date', 'hour', 'count', 'updatedAt'
+          ])
+          && request.resource.data.hour is int
+          && slotId == request.resource.data.date + '_'
+              + (
+                  request.resource.data.hour < 10 ? '0' : ''
+              )
+              + string(request.resource.data.hour)
+          && request.resource.data.count == 1
+          && !bookedBefore(slotId)
+          && bookedAfter(slotId);
+
+      // Counter changes must match the member's booking/cancellation.
+      // Capacity must remain between 0 and 40.
+      allow update: if request.auth != null
+          && request.resource.data.keys().hasOnly([
+              'date', 'hour', 'count', 'updatedAt'
+          ])
+          && request.resource.data.date == resource.data.date
+          && request.resource.data.hour == resource.data.hour
+          && request.resource.data.count >= 0
+          && request.resource.data.count <= 40
+          && (
+              // A booking increases the counter by exactly one.
+              (
+                  request.resource.data.count == resource.data.count + 1
+                  && !bookedBefore(slotId)
+                  && bookedAfter(slotId)
+              )
+              ||
+              // A cancellation decreases the counter by exactly one.
+              (
+                  request.resource.data.count == resource.data.count - 1
+                  && bookedBefore(slotId)
+                  && !bookedAfter(slotId)
+              )
+              ||
+              // Allow the zero-count cancellation case.
+              (
+                  request.resource.data.count == 0
+                  && resource.data.count == 0
+                  && bookedBefore(slotId)
+                  && !bookedAfter(slotId)
+              )
+          );
+
+      allow delete: if false;
+    }
+
+
+    // =====================================================================
+    // READ-ONLY APP DATA
+    // =====================================================================
+
+    // Membership plans
+    match /rates/{rateId} {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    // Gym information
+    match /settings/gymInfo {
+      allow read: if request.auth != null;
+      allow write: if isAdmin();
+    }
+
+    // Published app theme; readable before login.
+    match /settings/appTheme {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Live gym occupancy
+    match /settings/occupancy {
+      allow read: if request.auth != null;
+      allow write: if isStaff();
+    }
+
+
+    // =====================================================================
+    // NOTIFICATIONS
+    // Created ONLY by the admin website and its reminder job (signed-in staff).
+    // Members can read their own inbox and mark items as read, nothing else.
+    // =====================================================================
+
+    match /notifications/{uid}/items/{itemId} {
+      allow read: if isVerified()
+          && request.auth.uid == uid;
+
+      allow update: if isVerified()
+          && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['read', 'readAt'])
+          && request.resource.data.read == true
+          && (
+              !('readAt' in request.resource.data)
+              || request.resource.data.readAt is int
+          );
+
+      allow create, delete: if false;
+
+      // Admin website: writes inbox notices (desk actions and the reminder job).
+      allow read, create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+    // This phone's push token -> its owner. The document ID is the FCM token.
+    // Only the server reads these (to send pushes). A member can register or
+    // remove only a token that points to their own account.
+    match /pushTokens/{token} {
+      allow read: if false;
+
+      allow create, update: if isVerified()
+          && token.size() < 512
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid', 'platform', 'updatedAt'])
+          && request.resource.data.platform == 'android'
+          && request.resource.data.updatedAt is int;
+
+      allow delete: if request.auth != null
+          && resource.data.uid == request.auth.uid;
+    }
+
+    // Announcements: published only from the admin website (server). The app
+    // receives them through the member's notification inbox. Admin-site
+    // sessions with the admin claim may read them; nobody writes from a client.
+    match /announcements/{announcementId} {
+      allow read: if isAdminSite();
+      allow write: if isAdmin();
+    }
+
+    // pushRetry/{id} is closed (default deny below).
+
+
+    // =====================================================================
+    // EQUIPMENT (status written by the admin website)
+    // =====================================================================
+    // Members can read every machine's status. The only thing they may change is
+    // their OWN uid in "followers" ("tell me when it's back"): add it or remove it.
+    match /equipment/{equipmentId} {
+      allow read: if isVerified() || isAdminSite();
+
+      allow update: if isVerified()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers'])
+          && request.resource.data.followers is list
+          && request.resource.data.followers.size() <= 2000
+          && request.resource.data.followers.toSet()
+              .difference(resource.data.get('followers', []).toSet())
+              .hasOnly([request.auth.uid])
+          && resource.data.get('followers', []).toSet()
+              .difference(request.resource.data.followers.toSet())
+              .hasOnly([request.auth.uid]);
+
+      allow create, delete: if false;
+
+      // Admin website: staff change status, the admin adds and removes machines.
+      allow update: if isStaff();
+      allow create, delete: if isAdmin();
+    }
+
+    // audit, history, reviews and backups (Reports): see ADMIN WEBSITE DATA below.
+
+
+    // =====================================================================
+    // ADMIN WEBSITE DATA (no app access)
+    // =====================================================================
+
+    // Sign-in approvals: the emailed link, opened on a phone, approves the computer that typed the password.
+    // Only the staff member who owns the link can write it, only once; the waiting computer reads and removes it.
+    match /loginApprovals/{nonce} {
+      allow create: if isVerified()
+          && request.auth.token.email in ['brightfitness69@gmail.com', 'montag302@gmail.com', 'brightfitness69+test@gmail.com']
+          && nonce.matches('^[0-9a-f]{32}$')
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.email == request.auth.token.email;
+      allow read, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow update: if false;
+    }
+
+    // Passkeys: the PUBLIC key of each staff passkey (the private key never leaves the phone or laptop).
+    // Saved after a full sign-in; read by the same account at the next sign-in to check the fingerprint / face / PIN.
+    match /passkeys/{id} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if isStaff()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'pub', 'alg', 'name', 'rp', 'createdAt', 'lastUsed']);
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastUsed']);
+      allow delete: if (request.auth != null && resource.data.uid == request.auth.uid) || isAdmin();
+    }
+
+    // Front desk records
+    match /checkins/{id} { allow read, write: if isStaff(); }
+    match /walkins/{id}  { allow read, write: if isStaff(); }
+    match /walkqr/{id}   { allow read, write: if isStaff(); }
+    match /notices/{id}  { allow read, create, update: if isStaff(); allow delete: if isAdmin(); }
+
+    // Payments: staff record and void them, only the admin deletes one.
+    match /payments/{id} { allow read, create, update: if isStaff(); allow delete: if isAdmin(); }
+
+    // Desk settings: open/close and capacity, reminder job clock, admin theme.
+    match /settings/gym       { allow read, write: if isStaff(); }
+    match /settings/notifCron { allow read, write: if isStaff(); }
+    match /settings/theme     { allow read: if isStaff(); allow write: if isAdmin(); }
+    match /themeImages/{id}   { allow read: if isStaff(); allow write: if isAdmin(); }
+    // Backups and restore read and write the whole settings collection.
+    match /settings/{doc}     { allow read, write: if isAdmin(); }
+
+    // Face templates: used at the face check-in desk, managed by the admin.
+    match /faces/{mid} { allow read: if isStaff(); allow write: if isAdmin(); }
+
+    // Reports: the activity log and record history can be added to but never edited.
+    match /audit/{id}   { allow create: if isStaff(); allow read: if isAdmin(); allow update, delete: if false; }
+    match /history/{id} { allow create: if isStaff(); allow read: if isAdmin(); allow update, delete: if false; }
+    match /reviews/{id} { allow read, write: if isAdmin(); }
+    match /backups/{id}     { allow read, write: if isAdmin(); }
+    match /backupParts/{id} { allow read, write: if isAdmin(); }
+
+
+    // =====================================================================
+    // DEFAULT DENY
+    // =====================================================================
+
+    // Everything not explicitly allowed above is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

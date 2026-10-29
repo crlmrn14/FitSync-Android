@@ -1,0 +1,67 @@
+<resources>
+    <!-- Bottom bar -->
+    <string name="eq_nav">EQUIPMENT</string>
+
+    <!-- Equipment tab (EquipmentFragment) -->
+    <string name="eq_title_a">Equip</string>
+    <string name="eq_title_b">ment</string>
+    <!-- "13 of 16" is shown in bold green, followed by eq_ready_rest -->
+    <string name="eq_ready_count">%1$d of %2$d</string>
+    <string name="eq_ready_rest">" ready to use right now"</string>
+    <string name="eq_search_hint">Search equipment</string>
+    <string name="eq_chip_all">All</string>
+    <string name="eq_chip_count">%1$s · %2$d</string>
+    <string name="eq_out_title">Out of action</string>
+    <string name="eq_section_ready">%1$d of %2$d ready</string>
+    <string name="eq_loading">Loading equipment…</string>
+    <string name="eq_empty">No equipment is listed yet. The front desk adds it on the admin website.</string>
+    <string name="eq_no_match">No equipment matches “%1$s”.</string>
+
+    <!-- Categories -->
+    <string name="eq_cat_cardio">Cardio</string>
+    <string name="eq_cat_machine">Strength machines</string>
+    <string name="eq_cat_free">Free weights</string>
+    <string name="eq_cat_one_cardio">Cardio</string>
+    <string name="eq_cat_one_machine">Strength machine</string>
+    <string name="eq_cat_one_free">Free weights</string>
+
+    <!-- Status (short = rows and the out-of-action list, long = detail card) -->
+    <string name="eq_st_available">Available</string>
+    <string name="eq_st_maintenance">Maintenance</string>
+    <string name="eq_st_repairing">Repairing</string>
+    <string name="eq_st_unavailable">Not available</string>
+    <string name="eq_st_long_available">Available</string>
+    <string name="eq_st_long_maintenance">Under maintenance</string>
+    <string name="eq_st_long_repairing">Being repaired</string>
+    <string name="eq_st_long_unavailable">Not available</string>
+    <string name="eq_row_back">%1$s · back %2$s</string>
+    <string name="eq_row_est">%1$s · est. %2$s</string>
+    <plurals name="eq_units">
+        <item quantity="one">%d unit</item>
+        <item quantity="other">%d units</item>
+    </plurals>
+
+    <!-- Detail screen -->
+    <string name="eq_back_desc">Back to equipment</string>
+    <string name="eq_detail_back">Back %1$s</string>
+    <string name="eq_detail_est">Estimated back %1$s</string>
+    <string name="eq_detail_no_date">No return date yet</string>
+    <string name="eq_detail_ready">Ready to use</string>
+    <string name="eq_detail_updated">Updated %1$s · Front desk</string>
+    <string name="eq_about">About</string>
+    <string name="eq_instead">Free right now instead</string>
+    <string name="eq_follow_title">Tell me when it’s back</string>
+    <string name="eq_follow_note">One notification, then it turns off</string>
+    <string name="eq_follow_alerts_off">Equipment alerts are off, so this won’t notify you. Turn them on in Notifications → Settings.</string>
+    <string name="eq_follow_on">We’ll notify you when it’s back.</string>
+    <string name="eq_follow_off">You won’t be notified about this machine.</string>
+    <string name="eq_not_found">This equipment was removed.</string>
+    <string name="eq_open_machine">See equipment</string>
+
+    <!-- Notification settings (EquipmentAlertsView) -->
+    <string name="eq_pref_section">Equipment</string>
+    <string name="eq_pref_alerts">Equipment alerts</string>
+    <string name="eq_pref_alerts_note">Machines you follow: one notification when they’re back</string>
+    <string name="eq_pref_all">Every equipment change</string>
+    <string name="eq_pref_all_note">Any machine goes down or comes back</string>
+</resources>

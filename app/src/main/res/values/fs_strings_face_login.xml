@@ -19,4 +19,9 @@
     <string name="face_scan_stale">Your saved face login is out of date. Please log in with your password.</string>
     <string name="face_scan_off">Face login is turned off for this account. Please log in with your password.</string>
     <string name="face_need_password_once">To finish face login, log out and sign in once with your password.</string>
+    <!-- shown after a password login (or after turning face check-in on) to say whether face login is ready -->
+    <string name="face_setup_ready">Face login is ready on this phone.</string>
+    <string name="face_setup_no_photo">Face login needs a profile photo. Add one in your profile.</string>
+    <string name="face_setup_no_face">Face login could not find one clear face in your profile photo. Try a different photo.</string>
+    <string name="face_setup_failed">Face login could not be set up on this phone. Log in with your password again to retry.</string>
 </resources>

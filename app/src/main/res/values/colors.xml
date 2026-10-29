@@ -12,7 +12,6 @@
     <color name="fs_muted">#FF9A9CA6</color>
     <color name="fs_yellow">#FFFFD60A</color>
     <color name="fs_red">#FFE8322B</color>
-    <!-- Visit scheduling redesign: raised surface (wheel band, bar track) and success green -->
     <color name="fs_surface2">#FF22252E</color>
     <color name="fs_ok">#FF4CC38A</color>
     <color name="fs_ok_soft">#294CC38A</color>

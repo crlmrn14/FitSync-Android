@@ -1,24 +1,14 @@
 package com.example.fitsync.ui.home;
 
-import android.content.Intent;
 import com.example.fitsync.theme.AppSkin;
-import android.graphics.Paint;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.SpannableString;
-import android.text.Spanned;
-import android.text.style.ForegroundColorSpan;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -26,41 +16,27 @@ import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.fitsync.R;
-import com.example.fitsync.data.VisitRepository;
 import com.example.fitsync.data.model.MembershipPlan;
 import com.example.fitsync.data.model.Occupancy;
 import com.example.fitsync.data.model.User;
-import com.example.fitsync.data.model.Visit;
-import com.example.fitsync.ui.gym.GymDetailsActivity;
+import com.example.fitsync.ui.gym.GymCarouselAdapter;
+import com.example.fitsync.ui.gym.GymViewModel;
 import com.example.fitsync.ui.membership.MembershipPurchaseActivity;
 import com.example.fitsync.ui.membership.PlanAdapter;
 import com.example.fitsync.util.Membership;
-import com.example.fitsync.util.VisitTime;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.CircularProgressIndicator;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
-import java.util.TimeZone;
 
 /**
- * Home tab: welcome, membership status, the next upcoming visit (or "No visit scheduled"),
- * membership plans carousel, visit history, and the gym card.
+ * Home tab: gym carousel (photo / hours, contact, coaches / map), membership status, live occupancy,
+ * and the plans carousel. The "Welcome, name" line is in the screen header (MemberMainActivity).
  */
 public class HomeFragment extends Fragment {
-
-    private VisitViewModel visitViewModel;
-    private LinearLayout upcomingSection;
-    private TextView upcomingText;
-    private Button cancelUpcomingButton;
-    private Button changeUpcomingButton;
-    private TextView noVisitText;
-    private Button scheduleVisitButton;
-    private LinearLayout historyContainer;
-    private TextView emptyHistoryText;
 
     // Membership status card
     private HomeViewModel homeViewModel;
@@ -82,6 +58,7 @@ public class HomeFragment extends Fragment {
 
     // Plans carousel
     private static final long SLIDE_INTERVAL_MS = 5000;
+    private static final long GYM_SLIDE_INTERVAL_MS = 6000;
     private PlansViewModel plansViewModel;
     private PlanAdapter planAdapter;
     private RecyclerView plansRecycler;
@@ -94,6 +71,15 @@ public class HomeFragment extends Fragment {
     private final Runnable slideRunnable = this::slideToNext;
     private boolean resumed;
 
+    // Gym carousel (settings/gymInfo): same swipe / auto-slide behaviour as the plans carousel
+    private GymCarouselAdapter gymAdapter;
+    private RecyclerView gymRecycler;
+    private LinearLayoutManager gymLayoutManager;
+    private PagerSnapHelper gymSnapHelper;
+    private TextView gymPageText;
+    private TextView gymTitleText;
+    private final Runnable gymSlideRunnable = this::gymSlideToNext;
+
     public HomeFragment() {
         super(R.layout.fragment_home);
     }
@@ -103,62 +89,26 @@ public class HomeFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         HomeViewModel viewModel = new ViewModelProvider(requireActivity()).get(HomeViewModel.class);
         homeViewModel = viewModel;
-        visitViewModel = new ViewModelProvider(requireActivity()).get(VisitViewModel.class);
-
-        TextView welcomeText = view.findViewById(R.id.welcomeText);
-        upcomingSection = view.findViewById(R.id.upcomingSection);
-        upcomingText = view.findViewById(R.id.upcomingText);
-        cancelUpcomingButton = view.findViewById(R.id.cancelUpcomingButton);
-        changeUpcomingButton = view.findViewById(R.id.changeUpcomingButton);
-        noVisitText = view.findViewById(R.id.noVisitText);
-        scheduleVisitButton = view.findViewById(R.id.scheduleVisitButton);
-        historyContainer = view.findViewById(R.id.historyContainer);
-        emptyHistoryText = view.findViewById(R.id.emptyHistoryText);
-
         membershipTitleText = view.findViewById(R.id.membershipTitleText);
         membershipDetailText = view.findViewById(R.id.membershipDetailText);
         membershipPendingNoteText = view.findViewById(R.id.membershipPendingNoteText);
         membershipActionButton = view.findViewById(R.id.membershipActionButton);
         membershipActionButton.setOnClickListener(v -> openPurchase(null));
+        setupGymCarousel(view);
         setupOccupancy(view);
         setupPlansCarousel(view);
-        view.findViewById(R.id.gymCard).setOnClickListener(v ->
-                startActivity(new Intent(requireContext(), GymDetailsActivity.class)));
 
-        // Big date block
-        TextView dayNumberText = view.findViewById(R.id.dayNumberText);
-        TextView dateLabelText = view.findViewById(R.id.dateLabelText);
-        Calendar now = Calendar.getInstance(TimeZone.getTimeZone("Asia/Manila"));
-        dayNumberText.setText(String.format(Locale.US, "%02d", now.get(Calendar.DAY_OF_MONTH)));
-        SimpleDateFormat homeDateFormat = new SimpleDateFormat("EEE / MMM yyyy", Locale.US);
-        homeDateFormat.setTimeZone(TimeZone.getTimeZone("Asia/Manila"));
-        dateLabelText.setText(homeDateFormat.format(now.getTime()).toUpperCase(Locale.US));
+        viewModel.getUser().observe(getViewLifecycleOwner(), this::renderMembership);
 
-        viewModel.getUser().observe(getViewLifecycleOwner(), user -> {
-            String first = user.getFirstName() == null ? "" : user.getFirstName();
-            SpannableString text = new SpannableString("Welcome back,\n" + first);
-            int start = "Welcome back,\n".length();
-            text.setSpan(new ForegroundColorSpan(AppSkin.color(requireContext(), R.color.fs_yellow)),
-                    start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            welcomeText.setText(text);
-            renderMembership(user);
-        });
-
-        scheduleVisitButton.setOnClickListener(v ->
-                ((MemberMainActivity) requireActivity()).openTab(R.id.nav_schedule));
-
-        visitViewModel.isLoaded().observe(getViewLifecycleOwner(), l -> render());
-        visitViewModel.getUpcoming().observe(getViewLifecycleOwner(), u -> render());
-        visitViewModel.getHistory().observe(getViewLifecycleOwner(), h -> render());
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        visitViewModel.loadVisits();
         homeViewModel.loadUser();   // pick up a plan the admin just assigned / renewed
         resumed = true;
         scheduleSlide();
+        scheduleGymSlide();
         occupancyViewModel.refresh();                       // re-apply the clock right away
         occupancyHandler.removeCallbacks(occupancyTick);
         occupancyHandler.postDelayed(occupancyTick, OCCUPANCY_TICK_MS);
@@ -169,6 +119,7 @@ public class HomeFragment extends Fragment {
         super.onPause();
         resumed = false;
         slideHandler.removeCallbacks(slideRunnable);
+        slideHandler.removeCallbacks(gymSlideRunnable);
         occupancyHandler.removeCallbacks(occupancyTick);
     }
 
@@ -176,8 +127,65 @@ public class HomeFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         slideHandler.removeCallbacks(slideRunnable);
+        slideHandler.removeCallbacks(gymSlideRunnable);
         occupancyHandler.removeCallbacks(occupancyTick);
         plansRecycler.setAdapter(null);
+        gymRecycler.setAdapter(null);
+    }
+
+    // ---------------------------------------------------------------- gym carousel
+
+    private void setupGymCarousel(View view) {
+        gymRecycler = view.findViewById(R.id.gymCarousel);
+        gymPageText = view.findViewById(R.id.gymCarouselPageText);
+        gymTitleText = view.findViewById(R.id.gymCarouselTitle);
+
+        gymAdapter = new GymCarouselAdapter();
+        gymLayoutManager = new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false);
+        gymRecycler.setLayoutManager(gymLayoutManager);
+        gymRecycler.setAdapter(gymAdapter);
+        gymRecycler.setItemViewCacheSize(GymCarouselAdapter.PAGE_MAP + 1);   // keep all 3 cards (no map reloads)
+        gymSnapHelper = new PagerSnapHelper();         // one card per swipe
+        gymSnapHelper.attachToRecyclerView(gymRecycler);
+        gymRecycler.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView rv, int newState) {
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                    slideHandler.removeCallbacks(gymSlideRunnable);   // member is swiping: stop auto-slide
+                } else if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                    updateGymPageText();
+                    scheduleGymSlide();
+                }
+            }
+        });
+        updateGymPageText();
+
+        GymViewModel gymViewModel = new ViewModelProvider(requireActivity()).get(GymViewModel.class);
+        gymViewModel.getInfo().observe(getViewLifecycleOwner(), info -> {
+            gymAdapter.setInfo(info, true);
+            gymTitleText.setText(info.name.isEmpty() ? getString(R.string.gym_card_title) : info.name);
+        });
+    }
+
+    private int currentGymPage() {
+        View snap = gymSnapHelper.findSnapView(gymLayoutManager);
+        return snap == null ? 0 : gymLayoutManager.getPosition(snap);
+    }
+
+    private void updateGymPageText() {
+        gymPageText.setText(getString(R.string.gymc_page, currentGymPage() + 1, gymAdapter.getItemCount()));
+    }
+
+    /** Auto-slide like the plans carousel: one card every 6 seconds while Home is on screen. */
+    private void scheduleGymSlide() {
+        slideHandler.removeCallbacks(gymSlideRunnable);
+        if (resumed && gymAdapter != null) slideHandler.postDelayed(gymSlideRunnable, GYM_SLIDE_INTERVAL_MS);
+    }
+
+    private void gymSlideToNext() {
+        if (!resumed || gymAdapter == null) return;
+        gymRecycler.smoothScrollToPosition((currentGymPage() + 1) % gymAdapter.getItemCount());   // back to the photo
+        scheduleGymSlide();
     }
 
     // ---------------------------------------------------------------- live occupancy card
@@ -399,85 +407,4 @@ public class HomeFragment extends Fragment {
         scheduleSlide();
     }
 
-    private void render() {
-        boolean loaded = Boolean.TRUE.equals(visitViewModel.isLoaded().getValue());
-        upcomingSection.setVisibility(loaded ? View.VISIBLE : View.GONE);
-
-        Visit upcoming = visitViewModel.getUpcoming().getValue();
-        if (upcoming == null) {
-            noVisitText.setVisibility(View.VISIBLE);
-            scheduleVisitButton.setVisibility(View.VISIBLE);
-            upcomingText.setVisibility(View.GONE);
-            cancelUpcomingButton.setVisibility(View.GONE);
-            changeUpcomingButton.setVisibility(View.GONE);
-        } else {
-            noVisitText.setVisibility(View.GONE);
-            scheduleVisitButton.setVisibility(View.GONE);
-            upcomingText.setVisibility(View.VISIBLE);
-            upcomingText.setText(VisitTime.readableDate(upcoming.getDate())
-                    + "\n" + VisitTime.readableTime(upcoming.getTime())
-                    + "\n" + VisitTime.readableStatus(upcoming.getStatus()));
-            cancelUpcomingButton.setVisibility(View.VISIBLE);
-            cancelUpcomingButton.setOnClickListener(v -> confirmCancel(upcoming));
-            changeUpcomingButton.setVisibility(View.VISIBLE);
-            changeUpcomingButton.setOnClickListener(v -> {
-                visitViewModel.beginReschedule(upcoming);
-                ((MemberMainActivity) requireActivity()).openTab(R.id.nav_schedule);
-            });
-        }
-
-        historyContainer.removeAllViews();
-        List<Visit> history = visitViewModel.getHistory().getValue();
-        boolean hasHistory = history != null && !history.isEmpty();
-        emptyHistoryText.setVisibility(loaded && !hasHistory ? View.VISIBLE : View.GONE);
-        if (!hasHistory) return;
-
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
-        long now = System.currentTimeMillis();
-        for (Visit visit : history) {
-            View row = inflater.inflate(R.layout.item_visit, historyContainer, false);
-            ((TextView) row.findViewById(R.id.visitDateText))
-                    .setText(VisitTime.readableDate(visit.getDate()));
-            ((TextView) row.findViewById(R.id.visitTimeText))
-                    .setText(VisitTime.readableTime(visit.getTime()));
-            ((TextView) row.findViewById(R.id.visitStatusText))
-                    .setText(VisitTime.readableStatus(visit.getStatus()));
-
-            String iso = visit.getDate();                                   // "yyyy-MM-dd"
-            TextView dayText = row.findViewById(R.id.visitDayText);
-            TextView monthText = row.findViewById(R.id.visitMonthText);
-            if (iso != null && iso.length() >= 10) {
-                dayText.setText(iso.substring(8, 10));
-                String[] months = {"JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"};
-                monthText.setText(months[Integer.parseInt(iso.substring(5, 7)) - 1]);
-            }
-            boolean cancelled = VisitRepository.STATUS_CANCELLED.equals(visit.getStatus());
-            TextView timeText = row.findViewById(R.id.visitTimeText);
-            TextView statusText = row.findViewById(R.id.visitStatusText);
-            AppSkin.setBackground(statusText, cancelled ? R.drawable.bg_stamp_red : R.drawable.bg_stamp);
-            statusText.setTextColor(AppSkin.color(requireContext(), cancelled ? R.color.fs_red : R.color.fs_yellow));
-            timeText.setTextColor(AppSkin.color(requireContext(), cancelled ? R.color.fs_muted : R.color.fs_text));
-            timeText.setPaintFlags(cancelled
-                    ? timeText.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG
-                    : timeText.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
-
-            // A later visit that is still scheduled can also be cancelled from here
-            Button cancel = row.findViewById(R.id.cancelVisitButton);
-            boolean cancellable = VisitRepository.STATUS_SCHEDULED.equals(visit.getStatus())
-                    && visit.getScheduledAt() > now;
-            cancel.setVisibility(cancellable ? View.VISIBLE : View.GONE);
-            cancel.setOnClickListener(v -> confirmCancel(visit));
-            historyContainer.addView(row);
-        }
-    }
-
-    private void confirmCancel(Visit visit) {
-        AppSkin.show(new AlertDialog.Builder(requireContext())
-                .setTitle("Cancel visit")
-                .setMessage("Cancel your visit on " + VisitTime.readableDate(visit.getDate())
-                        + " at " + VisitTime.readableTime(visit.getTime()) + "?")
-                .setPositiveButton("Cancel visit", (d, w) -> visitViewModel.cancelVisit(visit))
-                .setNegativeButton("Keep it", null)
-                .create());
-    }
 }

@@ -10,7 +10,7 @@
 
     <include layout="@layout/view_header" />
 
-    <!-- Page area. The round scan button floats over its bottom-right corner (Home tab only). -->
+    <!-- Page area. The round My QR button floats over its bottom-right corner (Home tab only). -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -33,7 +33,7 @@
             android:elevation="6dp"
             android:padding="16dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_scan"
+            android:src="@drawable/ic_qr"
             android:tag="skin:bg_scan_fab" />
     </FrameLayout>
 
