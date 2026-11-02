@@ -341,11 +341,15 @@
                             android:layout_width="match_parent"
                             android:layout_height="48dp"
                             android:layout_marginTop="10dp"
-                            android:text="@string/face_take_selfie"
-                            android:textSize="18sp"
+                            android:text="@string/face_change_photo"
+                            android:textSize="16sp"
+                            android:letterSpacing="0"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
                             app:icon="@drawable/ic_camera"
                             app:iconGravity="textStart"
-                            app:iconPadding="8dp" />
+                            app:iconPadding="6dp"
+                            app:iconSize="18dp" />
                     </LinearLayout>
                 </LinearLayout>
 

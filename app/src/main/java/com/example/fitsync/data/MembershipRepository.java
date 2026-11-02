@@ -14,7 +14,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Reads the membership plans (admin "rates" collection, cat == "Gym") and the gym details
+ * Reads the membership plans (admin "rates" collection, cat == "Gym"), the personal coach plans
+ * (cat == "Coach", the website's "PERSONAL COACH" rates) and the gym details
  * (settings/gymInfo). Read-only. Uses snapshot listeners, so a price changed on the admin
  * website shows up in the app without reopening it.
  */
@@ -32,10 +33,19 @@ public class MembershipRepository {
 
     private final FirebaseFirestore db = FirebaseFirestore.getInstance();
 
-    /** Caller must call remove() on the result when done. */
+    /** Gym membership plans (cat == "Gym"). Caller must call remove() on the result when done. */
     public ListenerRegistration listenToPlans(PlansCallback callback) {
+        return listenToRates(MembershipPlan.CAT_GYM, callback);
+    }
+
+    /** Personal coach plans (cat == "Coach"). Caller must call remove() on the result when done. */
+    public ListenerRegistration listenToCoachPlans(PlansCallback callback) {
+        return listenToRates(MembershipPlan.CAT_COACH, callback);
+    }
+
+    private ListenerRegistration listenToRates(String category, PlansCallback callback) {
         // Single-field filter only (no composite index needed); sorting is done here.
-        return db.collection("rates").whereEqualTo("cat", "Gym")
+        return db.collection("rates").whereEqualTo("cat", category)
                 .addSnapshotListener((snapshot, error) -> {
                     if (error != null) {
                         callback.onError(error.getMessage());
@@ -52,7 +62,8 @@ public class MembershipRepository {
                                 (int) number(doc.get("days"), 30),
                                 number(doc.get("price"), 0),
                                 doc.getString("desc") == null ? "" : doc.getString("desc"),
-                                number(doc.get("ord"), 0)));
+                                number(doc.get("ord"), 0),
+                                category));
                     }
                     Collections.sort(plans, new Comparator<MembershipPlan>() {
                         @Override

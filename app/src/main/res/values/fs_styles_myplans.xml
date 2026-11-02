@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- My Plans (Plans tab) type + buttons, taken from the MyPlans design reference:
+     display = Big Shoulders Black, everything else = Chivo Mono. -->
+<resources>
+    <color name="fs_plan_ok">#FF7FD6A8</color>
+    <color name="fs_plan_red">#FFFF8A80</color>
+
+    <style name="MyPlans.Eyebrow" parent="">
+        <item name="android:fontFamily">@font/chivomono_regular</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.16</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/fs_muted</item>
+    </style>
+
+    <style name="MyPlans.Display" parent="">
+        <item name="android:fontFamily">@font/bigshoulders_black</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:lineSpacingMultiplier">0.88</item>
+        <item name="android:textColor">@color/fs_text</item>
+    </style>
+
+    <style name="MyPlans.Body" parent="">
+        <item name="android:fontFamily">@font/chivomono_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+        <item name="android:textColor">@color/fs_muted</item>
+    </style>
+
+    <style name="MyPlans.Small" parent="MyPlans.Body">
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="MyPlans.Strong" parent="">
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/fs_text</item>
+    </style>
+
+    <style name="MyPlans.Tab" parent="">
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/fs_muted</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <style name="MyPlans.Count" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">20dp</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:minWidth">20dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/fs_text</item>
+    </style>
+
+    <style name="MyPlans.Pill" parent="">
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:paddingStart">11dp</item>
+        <item name="android:paddingEnd">11dp</item>
+        <item name="android:paddingTop">5dp</item>
+        <item name="android:paddingBottom">5dp</item>
+    </style>
+
+    <style name="MyPlans.Pill.Small" parent="MyPlans.Pill">
+        <item name="android:textSize">11sp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
+    </style>
+
+    <!-- 56dp, radius 18, display font 24sp. Yellow (theme button colour). -->
+    <style name="MyPlans.Button.Primary" parent="Fs.Button.Primary">
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">8dp</item>
+        <item name="iconSize">22dp</item>
+        <item name="iconTint">@color/fs_ink</item>
+    </style>
+
+    <!-- Outlined: transparent, 1.5dp line-colour border, text colour label -->
+    <style name="MyPlans.Button.Ghost" parent="Fs.Button.Ghost">
+        <item name="android:textSize">24sp</item>
+        <item name="android:letterSpacing">0.06</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="strokeColor">@color/fs_line</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">8dp</item>
+        <item name="iconSize">22dp</item>
+        <item name="iconTint">@color/fs_text</item>
+    </style>
+
+    <!-- Key / value rows in the Request details sheet (.kv in the reference) -->
+    <style name="MyPlans.Kv" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+    </style>
+    <style name="MyPlans.KvKey" parent="MyPlans.Body">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="MyPlans.KvValue" parent="MyPlans.Strong">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:gravity">end</item>
+    </style>
+    <style name="MyPlans.KvLine" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:background">@color/fs_line</item>
+    </style>
+
+    <!-- 44dp square icon button (.ib in the reference) -->
+    <style name="MyPlans.IconBox" parent="">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:padding">11dp</item>
+        <item name="android:scaleType">fitCenter</item>
+    </style>
+</resources>

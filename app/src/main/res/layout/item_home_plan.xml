@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One plan card of the dashboard design: duration chip + number, name, price, perks, "Select plan".
+     Used by the Home plans carousel and the plan-selection screen, for membership AND personal coach plans
+     (coach plans show a yellow "Coach" tag). Backgrounds are set in code (PlanCards). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/planCard"
+    android:layout_width="318dp"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="28dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/planDurationChip"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="11dp"
+            android:paddingEnd="11dp">
+
+            <ImageView
+                android:id="@+id/planDurationIcon"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_mp_clock" />
+
+            <TextView
+                android:id="@+id/planDurationText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:fontFamily="@font/chivomono_semibold"
+                android:letterSpacing="0.12"
+                android:maxLines="1"
+                android:textAllCaps="true"
+                android:textColor="@color/fs_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/planCoachTag"
+            android:layout_width="wrap_content"
+            android:layout_height="26dp"
+            android:layout_marginStart="8dp"
+            android:fontFamily="@font/chivomono_semibold"
+            android:gravity="center"
+            android:letterSpacing="0.08"
+            android:maxLines="1"
+            android:paddingStart="11dp"
+            android:paddingEnd="11dp"
+            android:text="@string/home_plan_coach_tag"
+            android:textAllCaps="true"
+            android:textColor="@color/fs_yellow"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/planIndexText"
+            style="@style/MyPlans.Display"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:importantForAccessibility="no"
+            android:letterSpacing="0.08"
+            android:maxLines="1"
+            android:textColor="@color/home_plan_index"
+            android:textSize="15dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/planNameText"
+        style="@style/MyPlans.Display"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:textSize="40dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:baselineAligned="true"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/planPriceText"
+            style="@style/MyPlans.Display"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textColor="@color/fs_yellow"
+            android:textSize="58dp" />
+
+        <TextView
+            android:id="@+id/planPriceNote"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/chivomono_regular"
+            android:maxLines="1"
+            android:text="@string/home_plan_one_time"
+            android:textColor="@color/fs_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="16dp"
+        android:background="@color/fs_line" />
+
+    <!-- Perks (from the rate's description), one row per item, filled in code -->
+    <LinearLayout
+        android:id="@+id/planPerks"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="vertical" />
+
+    <!-- Keeps the button at the bottom when the cards are given the same height -->
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:id="@+id/planSelectButton"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/planSelectText"
+            style="@style/MyPlans.Display"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.06"
+            android:maxLines="1"
+            android:text="@string/home_plan_select"
+            android:textColor="@color/fs_ink"
+            android:textSize="22dp" />
+
+        <ImageView
+            android:id="@+id/planSelectIcon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="8dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_mp_chevron" />
+    </LinearLayout>
+</LinearLayout>

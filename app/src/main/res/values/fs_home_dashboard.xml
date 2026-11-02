@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home dashboard redesign (fitsync-home-dashboard-proposal.html).
+     Gold and plan colours match the Plans tab (bg_myplans_active, fs_plan_ok / fs_plan_red). -->
+<resources>
+    <!-- Colours that are not design tokens (the admin theme leaves them as they are, like the Plans tab gold card) -->
+    <color name="home_gold_a">#FFE2CC82</color>
+    <color name="home_gold_b">#FFBFA652</color>
+    <color name="home_on_gold">#FF14181A</color>
+    <color name="home_plan_index">#FF3A3F4E</color>
+    <color name="home_map_bg">#FF171A21</color>
+
+    <!-- Carousel cards: 318dp wide on a 390dp screen; narrower phones keep the same 50dp peek of the next card -->
+    <dimen name="home_card_width">318dp</dimen>
+    <dimen name="home_card_peek">50dp</dimen>
+    <dimen name="home_card_gap">10dp</dimen>
+    <dimen name="home_side">22dp</dimen>
+
+    <!-- Header -->
+    <string name="home_welcome">Welcome,</string>
+
+    <!-- Section rows -->
+    <string name="home_my_plans">My plans</string>
+    <string name="home_view_all">View all</string>
+    <string name="home_plans_title">Membership &amp; coach plans</string>
+
+    <!-- Gym carousel -->
+    <string name="home_open_closes">Open now · closes %1$s</string>
+    <string name="home_open_now">Open now</string>
+    <string name="home_open_24">Open 24 hours</string>
+    <string name="home_closed_opens">Closed · opens %1$s</string>
+    <string name="home_closed">Closed</string>
+    <string name="home_chip_open">Open</string>
+    <string name="home_chip_closed">Closed</string>
+    <string name="home_hours_weekdays">Weekdays</string>
+    <string name="home_hours_weekend">Sat – Sun</string>
+    <string name="home_contact">Contact number</string>
+    <string name="home_call">Call</string>
+    <string name="home_call_desc">Call %1$s</string>
+    <string name="home_coaches_more">+%1$d</string>
+
+    <!-- Live occupancy -->
+    <string name="home_live">Live now</string>
+    <string name="home_hint_low">Good time to train</string>
+    <string name="home_hint_moderate">Getting busy</string>
+    <string name="home_hint_crowded">Very busy right now</string>
+    <string name="home_of_cap">of %1$d</string>
+
+    <!-- Membership card -->
+    <string name="home_ms_expires">Expires %1$s</string>
+    <string name="home_ms_ended">Ended %1$s</string>
+    <string name="home_ms_until">Until %1$s</string>
+    <string name="home_ms_last_day">Last day</string>
+    <plurals name="home_ms_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <string name="home_ms_pending_title">Pending payment</string>
+    <string name="home_ms_renew">Renew membership</string>
+    <string name="home_ms_purchase">Purchase membership</string>
+    <string name="home_ms_none_title">No active membership</string>
+    <string name="home_ms_open_plans">Open my plans</string>
+    <string name="home_step_submitted">Submitted</string>
+    <string name="home_step_review">Front desk\nreview</string>
+    <string name="home_step_active">Plan\nactive</string>
+
+    <!-- Plan cards (Home carousel and plan selection) -->
+    <string name="home_plan_gym_name">%1$s Plan</string>
+    <string name="home_plan_coach_name">%1$s Coaching</string>
+    <string name="home_plan_coach_tag">Coach</string>
+    <string name="home_plan_coach_default">Personal trainer for %1$s</string>
+    <string name="home_plan_one_time">one-time</string>
+    <string name="home_plan_select">Select plan</string>
+    <string name="home_plan_selected">Selected</string>
+    <string name="home_plan_desc">%1$s, %2$s</string>
+
+    <!-- Plan selection: personal coach section -->
+    <string name="home_buy_gym_section">Membership plans</string>
+    <string name="home_buy_coach_section">Personal coach plans</string>
+    <string name="home_buy_coach_note">Personal coach plans are paid at the front desk. Show the plan you picked to the staff to avail it.</string>
+    <string name="home_buy_coach_selected">%1$s · %2$s · pay at the front desk</string>
+
+    <!-- Section row: eyebrow left, yellow link right ("My plans >", "View all >") -->
+    <style name="Home.SectionRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">10dp</item>
+        <item name="android:minHeight">30dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">@dimen/home_side</item>
+        <item name="android:paddingEnd">@dimen/home_side</item>
+    </style>
+    <style name="Home.Link" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:layout_marginEnd">-6dp</item>
+        <item name="android:layout_marginTop">-8dp</item>
+        <item name="android:layout_marginBottom">-8dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+    <style name="Home.LinkText" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.16</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/fs_yellow</item>
+    </style>
+    <style name="Home.LinkIcon" parent="">
+        <item name="android:layout_width">14dp</item>
+        <item name="android:layout_height">14dp</item>
+        <item name="android:layout_marginStart">4dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:src">@drawable/ic_mp_chevron</item>
+    </style>
+    <!-- "LOW  MODERATE  CROWDED" under the occupancy meter -->
+    <style name="Home.Zone" parent="">
+        <item name="android:fontFamily">@font/chivomono_regular</item>
+        <item name="android:textSize">9sp</item>
+        <item name="android:letterSpacing">0.1</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/fs_muted</item>
+    </style>
+</resources>

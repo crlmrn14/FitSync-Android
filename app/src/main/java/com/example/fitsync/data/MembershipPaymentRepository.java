@@ -58,7 +58,7 @@ public class MembershipPaymentRepository {
         request.put("status", "pending");
         request.put("createdAt", now);
         request.put("source", "app");
-        request.put("mock", true);
+        request.put("mock", false);
         request.put("method", method);
         request.put("channel", channel);
         request.put("ref", ref);

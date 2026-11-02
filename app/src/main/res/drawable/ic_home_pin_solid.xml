@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home dashboard: map placeholder pin (yellow body, ink outline and centre) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M12,21s-7,-6.1 -7,-11.5a7,7 0,0 1,14 0C19,14.9 12,21 12,21z" android:fillColor="#FFFFD60A" android:strokeColor="#FF0D0E12" android:strokeWidth="1.4" android:strokeLineJoin="round" />
+    <path android:pathData="M12,6.9a2.6,2.6 0,1 0,0 5.2a2.6,2.6 0,1 0,0 -5.2z" android:fillColor="#FF0D0E12" />
+</vector>

@@ -61,10 +61,10 @@
         android:orientation="horizontal">
 
         <View
+            android:id="@+id/gymStatusDot"
             android:layout_width="8dp"
             android:layout_height="8dp"
-            android:background="@drawable/bg_dot_red"
-            android:tag="skin:bg_dot_red" />
+            android:background="@drawable/bg_dot_red" />
 
         <TextView
             android:id="@+id/gymStatusText"

@@ -44,4 +44,33 @@
     <string name="myplans_inactive_title">Account inactive</string>
     <string name="myplans_inactive_body">Your account is inactive, so your membership is paused. Please contact the front desk.</string>
     <string name="myplans_get_plan">Purchase a Plan</string>
+    <!-- My Plans redesign (MyPlans design reference) -->
+    <string name="myplans_until">Until %1$s</string>
+    <plurals name="myplans_days_word">
+        <item quantity="one">day left</item>
+        <item quantity="other">days left</item>
+    </plurals>
+    <string name="myplans_show_qr">Show my QR</string>
+    <string name="myplans_renewal_pending">Renewal pending</string>
+    <string name="myplans_renewal_sub">%1$s · awaiting approval</string>
+    <string name="myplans_plan_label">Plan</string>
+    <string name="myplans_request_id">Request ID</string>
+    <string name="myplans_request_details">Request details</string>
+    <string name="myplans_copy_desc">Copy request ID</string>
+    <string name="myplans_copied">Request ID copied</string>
+    <string name="myplans_sheet_title_a">Request</string>
+    <string name="myplans_sheet_title_b">details</string>
+    <string name="myplans_kv_plan">Plan</string>
+    <string name="myplans_kv_amount">Amount</string>
+    <string name="myplans_kv_submitted">Submitted</string>
+    <string name="myplans_kv_status">Status</string>
+    <string name="myplans_sheet_note">Show this ID at the front desk if you need help with your payment.</string>
+    <string name="myplans_call_desk">Call front desk</string>
+    <string name="myplans_no_dialer">No phone app found</string>
+    <string name="myplans_close">Close</string>
+    <string name="myplans_buy_again">Buy a plan again</string>
+    <string name="myplans_section_next">Also approved</string>
+    <string name="myplans_step_submitted">Submitted</string>
+    <string name="myplans_step_review">Front desk\nreview</string>
+    <string name="myplans_step_active">Plan\nactive</string>
 </resources>

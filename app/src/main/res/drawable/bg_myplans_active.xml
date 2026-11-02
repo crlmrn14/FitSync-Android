@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gold Active plan card: light gold top-left to deeper gold bottom-right (design: 145deg #E2CC82 -> #BFA652) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="28dp" />
+    <gradient android:angle="315" android:startColor="#FFE2CC82" android:endColor="#FFBFA652" />
+</shape>

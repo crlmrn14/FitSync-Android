@@ -5,6 +5,7 @@
 
     <!-- Header -->
     <string name="fs_open">OPEN</string>
+    <string name="fs_closed">CLOSED</string>
 
     <!-- Register (label strings are already uppercase so the red * span survives) -->
     <string name="reg_back">&lt; BACK</string>

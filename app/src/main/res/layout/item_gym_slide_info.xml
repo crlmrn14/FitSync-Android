@@ -1,77 +1,268 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Gym carousel, card 2: operating hours, contact number, available coaches (stacked, one block under another) -->
+<!-- Gym carousel, card 2 (dashboard design): operating hours (today highlighted), contact number with CALL,
+     available coaches with initials. Rounded backgrounds are set in code (GymCarouselAdapter). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
+    android:id="@+id/gymcInfoCard"
+    android:layout_width="318dp"
     android:layout_height="@dimen/gymc_card_height"
-    android:background="@drawable/bg_fs_card"
     android:orientation="vertical"
-    android:padding="18dp"
-    android:tag="skin:bg_fs_card">
+    android:paddingStart="18dp"
+    android:paddingTop="18dp"
+    android:paddingEnd="18dp"
+    android:paddingBottom="16dp">
 
-    <TextView
-        style="@style/Fs.Label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/gym_hours" />
-
-    <TextView
-        android:id="@+id/gymcHoursWeekdays"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:fontFamily="@font/chivomono_regular"
-        android:textColor="@color/fs_text"
-        android:textSize="14sp" />
+        android:layout_height="24dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/gymcHoursWeekend"
+        <TextView
+            style="@style/MyPlans.Eyebrow"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/gym_hours" />
+
+        <LinearLayout
+            android:id="@+id/gymcInfoChip"
+            android:layout_width="wrap_content"
+            android:layout_height="24dp"
+            android:layout_marginStart="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp">
+
+            <View
+                android:id="@+id/gymcInfoDot"
+                android:layout_width="7dp"
+                android:layout_height="7dp" />
+
+            <TextView
+                android:id="@+id/gymcInfoChipText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:fontFamily="@font/chivomono_semibold"
+                android:letterSpacing="0.08"
+                android:maxLines="1"
+                android:textAllCaps="true"
+                android:textColor="@color/fs_text"
+                android:textSize="10sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Hour rows: label left, time right; today's row on surface2 with a yellow dot -->
+    <LinearLayout
+        android:id="@+id/gymcRowWeekdays"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="30dp"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
+
+        <View
+            android:id="@+id/gymcDotWeekdays"
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_marginEnd="8dp" />
+
+        <TextView
+            android:id="@+id/gymcLabelWeekdays"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/chivomono_regular"
+            android:maxLines="1"
+            android:text="@string/home_hours_weekdays"
+            android:textColor="@color/fs_muted"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/gymcHoursWeekdays"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/chivomono_semibold"
+            android:gravity="end"
+            android:maxLines="1"
+            android:textColor="@color/fs_text"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/gymcRowWeekend"
+        android:layout_width="match_parent"
+        android:layout_height="30dp"
         android:layout_marginTop="2dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:fontFamily="@font/chivomono_regular"
-        android:textColor="@color/fs_text"
-        android:textSize="14sp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
 
-    <TextView
-        style="@style/Fs.Label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/gym_contact" />
+        <View
+            android:id="@+id/gymcDotWeekend"
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_marginEnd="8dp" />
 
-    <TextView
-        android:id="@+id/gymcPhone"
+        <TextView
+            android:id="@+id/gymcLabelWeekend"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/chivomono_regular"
+            android:maxLines="1"
+            android:text="@string/home_hours_weekend"
+            android:textColor="@color/fs_muted"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/gymcHoursWeekend"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/chivomono_semibold"
+            android:gravity="end"
+            android:maxLines="1"
+            android:textColor="@color/fs_text"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <View
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:background="?attr/selectableItemBackground"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:minHeight="24dp"
-        android:fontFamily="@font/chivomono_regular"
-        android:textColor="@color/fs_text"
-        android:textSize="14sp" />
+        android:layout_height="1dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp"
+        android:background="@color/fs_line" />
 
-    <TextView
-        style="@style/Fs.Label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/gym_coaches" />
-
-    <TextView
-        android:id="@+id/gymcCoaches"
+    <!-- Contact number + CALL -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:ellipsize="end"
-        android:lineSpacingExtra="2dp"
-        android:maxLines="2"
-        android:fontFamily="@font/chivomono_regular"
-        android:textColor="@color/fs_text"
-        android:textSize="14sp" />
+        android:layout_height="44dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/gymcPhoneTile"
+            android:layout_width="40dp"
+            android:layout_height="40dp">
+
+            <ImageView
+                android:id="@+id/gymcPhoneIcon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_mp_phone" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/chivomono_regular"
+                android:letterSpacing="0.1"
+                android:maxLines="1"
+                android:text="@string/home_contact"
+                android:textAllCaps="true"
+                android:textColor="@color/fs_muted"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/gymcPhone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/chivomono_semibold"
+                android:letterSpacing="0.02"
+                android:maxLines="1"
+                android:textColor="@color/fs_text"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/gymcCallButton"
+            style="@style/MyPlans.Display"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:letterSpacing="0.06"
+            android:maxLines="1"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="@string/home_call"
+            android:textColor="@color/fs_ink"
+            android:textSize="20dp" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp"
+        android:background="@color/fs_line" />
+
+    <!-- Available coaches: overlapping initials + names -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/gymcCoachFaces"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginEnd="12dp"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/chivomono_regular"
+                android:letterSpacing="0.1"
+                android:maxLines="1"
+                android:text="@string/gym_coaches"
+                android:textAllCaps="true"
+                android:textColor="@color/fs_muted"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/gymcCoaches"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:fontFamily="@font/chivomono_regular"
+                android:maxLines="1"
+                android:textColor="@color/fs_text"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

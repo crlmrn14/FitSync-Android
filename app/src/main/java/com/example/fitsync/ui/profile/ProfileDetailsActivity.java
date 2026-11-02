@@ -54,7 +54,7 @@ import java.util.Map;
  * A problem is shown in red under the field (no pop-ups).
  *
  * Face check-in (saved right away, not part of Edit / Save):
- * the profile picture (pick or take a selfie -> small base64 JPEG -> users/{uid}.photoUrl)
+ * the profile picture (camera selfie -> small base64 JPEG -> users/{uid}.photoUrl)
  * and the "Allow face check-in" switch (users/{uid}.faceConsent).
  */
 public class ProfileDetailsActivity extends AppCompatActivity {

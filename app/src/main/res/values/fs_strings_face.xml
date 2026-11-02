@@ -3,8 +3,7 @@
     <string name="face_section">FACE CHECK-IN</string>
     <string name="face_photo_desc">Your profile picture</string>
     <string name="face_photo_hint">Face the camera, use good lighting, and be alone in the photo.</string>
-    <string name="face_change_photo">Take profile photo</string>
-    <string name="face_take_selfie">Take photo</string>
+    <string name="face_change_photo">Update photo</string>
     <string name="face_consent_label">Allow face check-in</string>
     <string name="face_consent_note">Lets the gym check you in by matching your profile photo. Face data is biometric data under RA 10173.</string>
     <string name="face_photo_updated">Photo updated. The gym will refresh your face check-in.</string>

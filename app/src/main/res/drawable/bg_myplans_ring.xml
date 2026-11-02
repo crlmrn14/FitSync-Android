@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Faint ring in the top-right corner of the gold Active plan card -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <stroke android:width="24dp" android:color="#1414181A" />
+</shape>

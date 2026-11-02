@@ -1,123 +1,147 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Home dashboard (fitsync-home-dashboard-proposal.html):
+     1. gym carousel  2. live occupancy  3. membership  4. membership & personal coach plans carousel.
+     Carousels run edge to edge (22dp side padding inside the list) so the next card peeks in.
+     Rounded / tinted backgrounds are built in code (HomeShapes) so they follow the admin theme. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipToPadding="false"
     android:fillViewport="true"
-    android:paddingBottom="76dp">
+    android:paddingBottom="96dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="22dp">
+        android:paddingTop="14dp">
 
-        <!-- Gym carousel (first on the dashboard): photo / hours, contact, coaches / map. Filled from HomeFragment. -->
-        <TextView
-            android:id="@+id/gymCarouselTitle"
-            style="@style/Fs.Label"
+        <!-- ============ 1. Gym carousel ============ -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@string/gym_card_title" />
+            android:layout_marginBottom="10dp"
+            android:gravity="center_vertical"
+            android:minHeight="30dp"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/home_side"
+            android:paddingEnd="@dimen/home_side">
+
+            <TextView
+                android:id="@+id/gymCarouselTitle"
+                style="@style/MyPlans.Eyebrow"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/gym_card_title" />
+        </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/gymCarousel"
             android:layout_width="match_parent"
+            android:layout_height="@dimen/gymc_card_height"
+            android:nestedScrollingEnabled="false" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:nestedScrollingEnabled="false"
-            android:overScrollMode="never" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/home_side"
+            android:paddingEnd="@dimen/home_side">
 
-        <TextView
-            android:id="@+id/gymCarouselPageText"
-            style="@style/Fs.Label"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center" />
+            <com.example.fitsync.ui.home.CarouselBars
+                android:id="@+id/gymCarouselBars"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
 
-        <!-- Membership status card (filled from HomeFragment; real data from users/{uid}) -->
-        <LinearLayout
-            android:id="@+id/membershipCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:background="@drawable/bg_fs_card"
-            android:orientation="vertical"
-            android:padding="18dp"
-            android:tag="skin:bg_fs_card">
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
             <TextView
-                style="@style/Fs.Label"
+                android:id="@+id/gymCarouselPageText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/ms_label" />
-
-            <TextView
-                android:id="@+id/membershipTitleText"
-                style="@style/Fs.Display"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/ms_loading"
-                android:textSize="30sp" />
-
-            <TextView
-                android:id="@+id/membershipDetailText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textColor="@color/fs_text"
-                android:textSize="14sp"
-                android:visibility="gone" />
-
-            <TextView
-                android:id="@+id/membershipPendingNoteText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/ms_renewal_pending"
-                android:textColor="@color/fs_yellow"
-                android:textSize="14sp"
-                android:visibility="gone" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/membershipActionButton"
-                style="@style/Fs.Button.Primary"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:layout_marginTop="14dp"
-                android:text="@string/ms_btn_purchase"
-                android:textSize="22sp"
-                android:visibility="gone" />
+                android:fontFamily="@font/chivomono_regular"
+                android:letterSpacing="0.12"
+                android:textColor="@color/fs_muted"
+                android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- Live gym occupancy (Firestore settings/occupancy, written by the admin website) -->
+        <!-- ============ 2. Live occupancy (level-tinted card) ============ -->
         <LinearLayout
             android:id="@+id/occupancyCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_fs_card"
+            android:layout_marginStart="@dimen/home_side"
+            android:layout_marginTop="26dp"
+            android:layout_marginEnd="@dimen/home_side"
             android:orientation="vertical"
-            android:padding="18dp"
-            android:tag="skin:bg_fs_card">
+            android:paddingStart="20dp"
+            android:paddingTop="18dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="20dp">
 
-            <TextView
-                style="@style/Fs.Label"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/occ_label" />
+                android:gravity="center_vertical"
+                android:minHeight="26dp"
+                android:orientation="horizontal">
 
+                <LinearLayout
+                    android:id="@+id/occupancyLivePill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="26dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="11dp"
+                    android:paddingEnd="11dp">
+
+                    <View
+                        android:id="@+id/occupancyLiveDot"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp" />
+
+                    <TextView
+                        android:id="@+id/occupancyLiveText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFamily="@font/chivomono_semibold"
+                        android:letterSpacing="0.14"
+                        android:maxLines="1"
+                        android:text="@string/home_live"
+                        android:textAllCaps="true"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/occupancyHintText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/chivomono_regular"
+                    android:gravity="end"
+                    android:maxLines="2"
+                    android:textColor="@color/fs_text"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Loading / unavailable: no number is ever shown without real data -->
             <TextView
                 android:id="@+id/occupancyStateText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="14dp"
+                android:fontFamily="@font/chivomono_regular"
                 android:text="@string/occ_loading"
                 android:textColor="@color/fs_text"
                 android:textSize="14sp" />
@@ -126,38 +150,57 @@
                 android:id="@+id/occupancyContent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="16dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:visibility="gone">
 
                 <FrameLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical">
+                    android:layout_width="120dp"
+                    android:layout_height="120dp">
 
                     <com.google.android.material.progressindicator.CircularProgressIndicator
                         android:id="@+id/occupancyRing"
                         style="@style/Widget.Material3.CircularProgressIndicator"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_gravity="center"
                         android:indeterminate="false"
                         android:max="100"
                         android:progress="0"
-                        app:indicatorColor="@color/fs_text"
+                        app:indicatorColor="@color/fs_ok"
                         app:indicatorInset="0dp"
-                        app:indicatorSize="124dp"
+                        app:indicatorSize="120dp"
                         app:trackColor="@color/fs_line"
-                        app:trackCornerRadius="6dp"
-                        app:trackThickness="12dp" />
+                        app:trackCornerRadius="5dp"
+                        app:trackThickness="11dp" />
 
-                    <TextView
-                        android:id="@+id/occupancyCountText"
-                        style="@style/Fs.Display"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:textSize="34sp" />
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/occupancyCountText"
+                            style="@style/MyPlans.Display"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:textSize="56dp" />
+
+                        <TextView
+                            android:id="@+id/occupancyCapText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:fontFamily="@font/chivomono_regular"
+                            android:letterSpacing="0.06"
+                            android:maxLines="1"
+                            android:textColor="@color/fs_muted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
                 </FrameLayout>
 
                 <LinearLayout
@@ -169,44 +212,371 @@
 
                     <TextView
                         android:id="@+id/occupancyLevelText"
-                        style="@style/Fs.Display"
-                        android:layout_width="wrap_content"
+                        style="@style/MyPlans.Display"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textSize="34sp" />
+                        android:maxLines="1"
+                        android:textSize="38dp" />
 
                     <TextView
-                        style="@style/Fs.Label"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="@string/occ_caption" />
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="@font/chivomono_regular"
+                        android:letterSpacing="0.04"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="@string/occ_caption"
+                        android:textColor="@color/fs_muted"
+                        android:textSize="12sp" />
+
+                    <com.example.fitsync.ui.home.OccupancyMeter
+                        android:id="@+id/occupancyMeter"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:paddingTop="2dp"
+                        android:paddingBottom="2dp" />
+
+                    <!-- Spread like the design (space-between); HomeFragment shrinks them if a phone is narrow -->
+                    <LinearLayout
+                        android:id="@+id/occupancyZones"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            style="@style/Home.Zone"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/occ_low" />
+
+                        <Space
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1"
+                            android:minWidth="4dp" />
+
+                        <TextView
+                            style="@style/Home.Zone"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/occ_moderate" />
+
+                        <Space
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1"
+                            android:minWidth="4dp" />
+
+                        <TextView
+                            style="@style/Home.Zone"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/occ_crowded" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Membership plans carousel (Firestore: rates where cat == Gym) -->
-        <TextView
-            style="@style/Fs.Label"
-            android:layout_width="wrap_content"
+        <!-- ============ 3. Membership ============ -->
+        <LinearLayout
+            style="@style/Home.SectionRow"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
-            android:text="@string/plans_title" />
+            android:layout_marginTop="30dp">
+
+            <TextView
+                style="@style/MyPlans.Eyebrow"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="2"
+                android:text="@string/ms_label" />
+
+            <LinearLayout
+                android:id="@+id/membershipPlansLink"
+                style="@style/Home.Link"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp">
+
+                <TextView
+                    style="@style/Home.LinkText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_my_plans" />
+
+                <ImageView
+                    android:id="@+id/membershipPlansLinkIcon"
+                    style="@style/Home.LinkIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/membershipCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/home_side"
+            android:layout_marginEnd="@dimen/home_side"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <!-- pill + date -->
+            <LinearLayout
+                android:id="@+id/membershipTopRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/membershipPill"
+                    android:layout_width="wrap_content"
+                    android:layout_height="26dp"
+                    android:fontFamily="@font/chivomono_semibold"
+                    android:gravity="center"
+                    android:letterSpacing="0.08"
+                    android:maxLines="1"
+                    android:paddingStart="11dp"
+                    android:paddingEnd="11dp"
+                    android:textAllCaps="true"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/membershipMetaText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/chivomono_regular"
+                    android:gravity="end"
+                    android:maxLines="2"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- No membership: dashed card tile + title + line -->
+            <LinearLayout
+                android:id="@+id/membershipEmptyBlock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:id="@+id/membershipEmptyTile"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp">
+
+                    <ImageView
+                        android:id="@+id/membershipEmptyIcon"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_home_card" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/membershipEmptyTitle"
+                        style="@style/MyPlans.Display"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_ms_none_title"
+                        android:textSize="32dp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/chivomono_regular"
+                        android:lineSpacingMultiplier="1.15"
+                        android:text="@string/ms_none_body"
+                        android:textColor="@color/fs_muted"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/membershipTitleText"
+                style="@style/MyPlans.Display"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:text="@string/ms_loading"
+                android:textSize="48dp" />
+
+            <!-- "12 days left"  ...  "Until Nov 14" -->
+            <LinearLayout
+                android:id="@+id/membershipDaysRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="bottom"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/membershipDaysText"
+                    style="@style/MyPlans.Display"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:textSize="36dp" />
+
+                <TextView
+                    android:id="@+id/membershipUntilText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:fontFamily="@font/chivomono_regular"
+                    android:maxLines="1"
+                    android:paddingBottom="3dp"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/membershipTrack"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:indeterminate="false"
+                android:max="100"
+                android:visibility="gone"
+                app:indicatorColor="@color/home_on_gold"
+                app:trackColor="@color/home_gold_b"
+                app:trackCornerRadius="4dp"
+                app:trackThickness="8dp" />
+
+            <!-- Pending payment: Submitted -> Front desk review -> Plan active -->
+            <LinearLayout
+                android:id="@+id/membershipSteps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <include
+                    android:id="@+id/membershipStep1"
+                    layout="@layout/view_home_step" />
+
+                <include
+                    android:id="@+id/membershipStep2"
+                    layout="@layout/view_home_step" />
+
+                <include
+                    android:id="@+id/membershipStep3"
+                    layout="@layout/view_home_step" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/membershipNoteText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:fontFamily="@font/chivomono_regular"
+                android:lineSpacingMultiplier="1.2"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/membershipActionButton"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/membershipActionText"
+                    style="@style/MyPlans.Display"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.06"
+                    android:maxLines="1"
+                    android:textSize="24dp" />
+
+                <ImageView
+                    android:id="@+id/membershipActionIcon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="8dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_mp_chevron" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ============ 4. Membership & personal coach plans ============ -->
+        <LinearLayout
+            style="@style/Home.SectionRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp">
+
+            <TextView
+                style="@style/MyPlans.Eyebrow"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="2"
+                android:text="@string/home_plans_title" />
+
+            <LinearLayout
+                android:id="@+id/plansViewAllLink"
+                style="@style/Home.Link"
+                android:layout_width="wrap_content"
+                android:layout_height="44dp">
+
+                <TextView
+                    style="@style/Home.LinkText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_view_all" />
+
+                <ImageView
+                    android:id="@+id/plansViewAllIcon"
+                    style="@style/Home.LinkIcon"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp" />
+            </LinearLayout>
+        </LinearLayout>
 
         <TextView
             android:id="@+id/plansStateText"
-            style="@style/Fs.Label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginStart="@dimen/home_side"
+            android:layout_marginEnd="@dimen/home_side"
+            android:fontFamily="@font/chivomono_regular"
             android:text="@string/plans_loading"
-            android:textColor="@color/fs_text" />
+            android:textColor="@color/fs_text"
+            android:textSize="14sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/plansRetryButton"
             style="@style/Fs.Button.Ghost"
             android:layout_width="match_parent"
             android:layout_height="48dp"
+            android:layout_marginStart="@dimen/home_side"
             android:layout_marginTop="8dp"
+            android:layout_marginEnd="@dimen/home_side"
             android:text="@string/plans_retry"
             android:textSize="20sp"
             android:visibility="gone" />
@@ -215,17 +585,38 @@
             android:id="@+id/plansRecycler"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:overScrollMode="never"
+            android:nestedScrollingEnabled="false"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/plansPageText"
-            style="@style/Fs.Label"
+        <LinearLayout
+            android:id="@+id/plansPager"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:visibility="gone" />
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/home_side"
+            android:paddingEnd="@dimen/home_side"
+            android:visibility="gone">
+
+            <com.example.fitsync.ui.home.CarouselBars
+                android:id="@+id/plansBars"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/plansPageText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/chivomono_regular"
+                android:letterSpacing="0.12"
+                android:textColor="@color/fs_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>
