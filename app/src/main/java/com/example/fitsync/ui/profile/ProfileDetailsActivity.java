@@ -3,6 +3,7 @@ package com.example.fitsync.ui.profile;
 import android.Manifest;
 
 import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -16,7 +17,6 @@ import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.CompoundButton;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -48,9 +48,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Shows the member's full profile.
- * ONLY first name, last name, region, province, city and barangay can be edited.
+ * Shows the member's full profile in three tabs: Personal, Address and Face ID.
+ * ONLY first name, last name (Personal) and region, province, city, barangay (Address) can be edited.
  * ID, email, phone, birthdate and gender are always read-only.
+ * The two edit blocks (name, address) share the same validation and save; only one is open at a time.
  * A problem is shown in red under the field (no pop-ups).
  *
  * Face check-in (saved right away, not part of Edit / Save):
@@ -59,22 +60,34 @@ import java.util.Map;
  */
 public class ProfileDetailsActivity extends AppCompatActivity {
 
-    private HomeViewModel viewModel;
-    private boolean editing = false;
+    private static final int SECTION_NONE = 0;
+    private static final int SECTION_NAME = 1;
+    private static final int SECTION_ADDRESS = 2;
+    private static final String STATE_TAB = "pd_tab";
 
-    private EditText memberIdInput, emailInput, phoneInput, birthdateInput, genderInput;
-    private EditText firstNameInput, lastNameInput, provinceInput, cityInput, barangayInput;
+    private HomeViewModel viewModel;
+    private int editingSection = SECTION_NONE;     // which block is open for editing
+    private int tab = ProfileUi.TAB_PERSONAL;
+
+    // read-only values (plain text)
+    private TextView memberIdInput, emailInput, phoneInput, birthdateInput, genderInput;
+    private TextView firstNameText, lastNameText, regionText, provinceText, cityText, barangayText;
+    // editable fields
+    private TextView firstNameInput, lastNameInput, provinceInput, cityInput, barangayInput;
     private AutoCompleteTextView regionInput;
 
-    private TextInputLayout[] editableLayouts;
+    private TextInputLayout[] nameLayouts, addressLayouts;
     private final Map<String, TextInputLayout> layouts = new LinkedHashMap<>();
-    private Button editButton, saveButton, cancelButton;
-    private View editActions;
+    private View editButton, addressEditButton;
+    private Button saveButton, cancelButton, addressSaveButton, addressCancelButton;
+    private View nameView, nameEditGroup, addressView, addressEditGroup;
+    private View nameUnsavedPill, addressUnsavedPill;
     private ProgressBar progressBar;
     private TextView formError;
 
     // Face check-in
-    private ImageView photoView;
+    private ImageView photoView, identityPhoto;
+    private View photoPlaceholder, identityPlaceholder;
     private Button changePhotoButton;
     private ProgressBar photoProgress;
     private SwitchMaterial faceConsentSwitch;
@@ -134,14 +147,6 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_profile_details);
         viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
 
-        findViewById(R.id.notificationButton).setOnClickListener(v -> startActivity(
-                new android.content.Intent(this, com.example.fitsync.ui.notifications.NotificationsActivity.class)));
-        com.example.fitsync.ui.notifications.NotificationsViewModel notifications =
-                new ViewModelProvider(this).get(com.example.fitsync.ui.notifications.NotificationsViewModel.class);
-        notifications.getUnreadCount().observe(this, count ->
-                com.example.fitsync.ui.notifications.BellBadge.bind(getWindow().getDecorView(), count));
-        notifications.startUnreadCount();
-
         memberIdInput = findViewById(R.id.memberIdInput);
         firstNameInput = findViewById(R.id.firstNameInput);
         lastNameInput = findViewById(R.id.lastNameInput);
@@ -153,14 +158,31 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         provinceInput = findViewById(R.id.provinceInput);
         cityInput = findViewById(R.id.cityInput);
         barangayInput = findViewById(R.id.barangayInput);
+        firstNameText = findViewById(R.id.firstNameText);
+        lastNameText = findViewById(R.id.lastNameText);
+        regionText = findViewById(R.id.regionText);
+        provinceText = findViewById(R.id.provinceText);
+        cityText = findViewById(R.id.cityText);
+        barangayText = findViewById(R.id.barangayText);
         editButton = findViewById(R.id.editButton);
         saveButton = findViewById(R.id.saveButton);
         cancelButton = findViewById(R.id.cancelButton);
-        editActions = findViewById(R.id.editActions);
+        addressEditButton = findViewById(R.id.addressEditButton);
+        addressSaveButton = findViewById(R.id.addressSaveButton);
+        addressCancelButton = findViewById(R.id.addressCancelButton);
+        nameView = findViewById(R.id.nameView);
+        nameEditGroup = findViewById(R.id.nameEditGroup);
+        addressView = findViewById(R.id.addressView);
+        addressEditGroup = findViewById(R.id.addressEditGroup);
+        nameUnsavedPill = findViewById(R.id.nameUnsavedPill);
+        addressUnsavedPill = findViewById(R.id.addressUnsavedPill);
         progressBar = findViewById(R.id.progressBar);
         formError = findViewById(R.id.formError);
-        TextView backButton = findViewById(R.id.backButton);
+        View backButton = findViewById(R.id.backButton);
         photoView = findViewById(R.id.profilePhotoView);
+        photoPlaceholder = findViewById(R.id.photoPlaceholder);
+        identityPhoto = findViewById(R.id.identityPhoto);
+        identityPlaceholder = findViewById(R.id.identityPlaceholder);
         changePhotoButton = findViewById(R.id.changePhotoButton);
         photoProgress = findViewById(R.id.photoProgress);
         faceConsentSwitch = findViewById(R.id.faceConsentSwitch);
@@ -168,23 +190,19 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         if (savedInstanceState != null) {
             String saved = savedInstanceState.getString(STATE_SELFIE);
             if (saved != null) pendingSelfie = Uri.parse(saved);
+            tab = savedInstanceState.getInt(STATE_TAB, ProfileUi.TAB_PERSONAL);
         }
 
-        // Read-only fields: always greyed out
-        int[] readOnlyLayouts = {R.id.memberIdLayout, R.id.emailLayout, R.id.phoneLayout,
-                R.id.birthdateLayout, R.id.genderLayout};
-        for (int id : readOnlyLayouts) {
-            ((TextInputLayout) findViewById(id)).setEnabled(false);
-        }
-
-        // Editable fields: greyed out until the user taps "Edit"
+        // Editable fields: greyed out until the user taps "Edit" on their block
         layouts.put(FormUtils.FIRST_NAME, findViewById(R.id.firstNameLayout));
         layouts.put(FormUtils.LAST_NAME, findViewById(R.id.lastNameLayout));
         layouts.put(FormUtils.REGION, findViewById(R.id.regionLayout));
         layouts.put(FormUtils.PROVINCE, findViewById(R.id.provinceLayout));
         layouts.put(FormUtils.CITY, findViewById(R.id.cityLayout));
         layouts.put(FormUtils.BARANGAY, findViewById(R.id.barangayLayout));
-        editableLayouts = layouts.values().toArray(new TextInputLayout[0]);
+        nameLayouts = new TextInputLayout[]{layouts.get(FormUtils.FIRST_NAME), layouts.get(FormUtils.LAST_NAME)};
+        addressLayouts = new TextInputLayout[]{layouts.get(FormUtils.REGION), layouts.get(FormUtils.PROVINCE),
+                layouts.get(FormUtils.CITY), layouts.get(FormUtils.BARANGAY)};
 
         // The red message disappears as soon as the user fixes that field
         FormUtils.clearErrorOnChange(layouts.get(FormUtils.FIRST_NAME), firstNameInput);
@@ -196,20 +214,29 @@ public class ProfileDetailsActivity extends AppCompatActivity {
 
         regionInput.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_dropdown_item_1line, FormOptions.REGIONS));
-        setEditing(false);
+
+        ProfileUi.style(this);
+        applyEditing();
+        showTab(tab);
 
         backButton.setOnClickListener(v -> finish());
-        editButton.setOnClickListener(v -> setEditing(true));
-        cancelButton.setOnClickListener(v -> {
-            setEditing(false);
-            clearErrors();
-            User current = viewModel.getUser().getValue();
-            if (current != null) fillFields(current); // throw away unsaved typing
-        });
-        saveButton.setOnClickListener(v -> save());
+        findViewById(R.id.memberIdChip).setOnClickListener(v -> copyMemberId());
+        findViewById(R.id.tabPersonal).setOnClickListener(v -> showTab(ProfileUi.TAB_PERSONAL));
+        findViewById(R.id.tabAddress).setOnClickListener(v -> showTab(ProfileUi.TAB_ADDRESS));
+        findViewById(R.id.tabFace).setOnClickListener(v -> showTab(ProfileUi.TAB_FACE));
+
+        editButton.setOnClickListener(v -> startEditing(SECTION_NAME));
+        addressEditButton.setOnClickListener(v -> startEditing(SECTION_ADDRESS));
+        View.OnClickListener cancel = v -> cancelEditing();
+        cancelButton.setOnClickListener(cancel);
+        addressCancelButton.setOnClickListener(cancel);
+        View.OnClickListener saveClick = v -> save();
+        saveButton.setOnClickListener(saveClick);
+        addressSaveButton.setOnClickListener(saveClick);
 
         viewModel.getUser().observe(this, user -> {
-            if (!editing) fillFields(user); // don't overwrite what the user is typing
+            if (editingSection == SECTION_NONE) fillFields(user); // don't overwrite what the user is typing
+            ProfileUi.identity(this, user.getFirstName(), user.getLastName());
             bindFace(user);
         });
 
@@ -240,11 +267,12 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         viewModel.isSaving().observe(this, saving -> {
             progressBar.setVisibility(saving ? View.VISIBLE : View.GONE);
             saveButton.setEnabled(!saving);
+            addressSaveButton.setEnabled(!saving);
         });
         viewModel.isSaved().observe(this, saved -> {
             if (Boolean.TRUE.equals(saved)) {
                 viewModel.consumeSaved();
-                setEditing(false);
+                stopEditing();
                 FormUtils.showBanner(formError, null);
                 Toast.makeText(this, "Profile updated.", Toast.LENGTH_SHORT).show();
             }
@@ -259,23 +287,34 @@ public class ProfileDetailsActivity extends AppCompatActivity {
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         if (pendingSelfie != null) outState.putString(STATE_SELFIE, pendingSelfie.toString());
+        outState.putInt(STATE_TAB, tab);
     }
 
     // ---------------------------------------------------------------- face check-in
 
-    /** Shows the saved picture and the saved consent choice. */
+    /** Shows the saved picture (in the Face ID box and in the avatar) and the saved consent choice. */
     private void bindFace(User user) {
         String url = user.getPhotoUrl();
         Bitmap inline = decodeDataUrl(url);
+        boolean https = url != null && url.startsWith("https://");
         if (inline != null) {
             photoView.setTag(null);
             photoView.setImageBitmap(inline);
-        } else if (url != null && url.startsWith("https://")) {
+            identityPhoto.setTag(null);
+            identityPhoto.setImageBitmap(inline);
+        } else if (https) {
             ImageLoader.load(photoView, url);
+            ImageLoader.load(identityPhoto, url);
         } else {
             photoView.setTag(null);
-            photoView.setImageResource(R.drawable.ic_person);
+            photoView.setImageDrawable(null);
+            identityPhoto.setTag(null);
+            identityPhoto.setImageDrawable(null);
         }
+        boolean hasPhoto = inline != null || https;
+        photoPlaceholder.setVisibility(hasPhoto ? View.GONE : View.VISIBLE);
+        identityPlaceholder.setVisibility(hasPhoto ? View.GONE : View.VISIBLE);
+        ProfileUi.photoPill(this, hasPhoto);
         // set the switch without triggering a save
         faceConsentSwitch.setOnCheckedChangeListener(null);
         faceConsentSwitch.setChecked(user.isFaceConsent());
@@ -346,23 +385,89 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         for (Map.Entry<String, TextInputLayout> entry : layouts.entrySet()) {
             FormUtils.setError(entry.getValue(), errors.get(entry.getKey())); // null = no error
         }
+        // The problem may be in the block that is not open (an older account with no address yet): say where
+        boolean nameBad = errors.containsKey(FormUtils.FIRST_NAME) || errors.containsKey(FormUtils.LAST_NAME);
+        boolean addressBad = errors.containsKey(FormUtils.REGION) || errors.containsKey(FormUtils.PROVINCE)
+                || errors.containsKey(FormUtils.CITY) || errors.containsKey(FormUtils.BARANGAY);
+        if (editingSection == SECTION_NAME && addressBad) {
+            FormUtils.showBanner(formError, getString(R.string.pdx_fix_address));
+            showTab(ProfileUi.TAB_ADDRESS);
+            return;
+        }
+        if (editingSection == SECTION_ADDRESS && nameBad) {
+            FormUtils.showBanner(formError, getString(R.string.pdx_fix_name));
+            showTab(ProfileUi.TAB_PERSONAL);
+            return;
+        }
         if (errors.isEmpty()) {
             viewModel.updateProfile(first, last, region, province, city, barangay);
         }
     }
 
     private void clearErrors() {
-        for (TextInputLayout layout : editableLayouts) layout.setError(null);
+        for (TextInputLayout layout : layouts.values()) layout.setError(null);
         FormUtils.showBanner(formError, null);
     }
 
-    private void setEditing(boolean on) {
-        editing = on;
-        for (TextInputLayout layout : editableLayouts) {
-            layout.setEnabled(on);
-        }
-        editButton.setVisibility(on ? View.GONE : View.VISIBLE);
-        editActions.setVisibility(on ? View.VISIBLE : View.GONE);
+    // ---------------------------------------------------------------- tabs, editing
+
+    private void showTab(int index) {
+        tab = index;
+        ProfileUi.tabs(this, index);
+    }
+
+    private void copyMemberId() {
+        String id = memberIdInput.getText().toString();
+        if (id.isEmpty() || "-".equals(id)) return;
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null) return;
+        clipboard.setPrimaryClip(ClipData.newPlainText("FitSync member ID", id));
+        Toast.makeText(this, R.string.pdx_id_copied, Toast.LENGTH_SHORT).show();
+    }
+
+    /** Opens one block for editing. A block that was open and unsaved is thrown away first. */
+    private void startEditing(int section) {
+        if (editingSection != SECTION_NONE && editingSection != section) discardEdits();
+        editingSection = section;
+        applyEditing();
+    }
+
+    private void cancelEditing() {
+        discardEdits();
+        applyEditing();
+    }
+
+    private void stopEditing() {
+        editingSection = SECTION_NONE;
+        applyEditing();
+    }
+
+    /** Throws away unsaved typing and the red messages. */
+    private void discardEdits() {
+        editingSection = SECTION_NONE;
+        clearErrors();
+        User current = viewModel.getUser().getValue();
+        if (current != null) fillFields(current);
+    }
+
+    /** Shows the fields of the open block, the plain text of the others. */
+    private void applyEditing() {
+        boolean name = editingSection == SECTION_NAME;
+        boolean address = editingSection == SECTION_ADDRESS;
+        for (TextInputLayout layout : nameLayouts) layout.setEnabled(name);
+        for (TextInputLayout layout : addressLayouts) layout.setEnabled(address);
+
+        nameView.setVisibility(name ? View.GONE : View.VISIBLE);
+        nameEditGroup.setVisibility(name ? View.VISIBLE : View.GONE);
+        editButton.setVisibility(name ? View.GONE : View.VISIBLE);
+        nameUnsavedPill.setVisibility(name ? View.VISIBLE : View.GONE);
+
+        addressView.setVisibility(address ? View.GONE : View.VISIBLE);
+        addressEditGroup.setVisibility(address ? View.VISIBLE : View.GONE);
+        addressEditButton.setVisibility(address ? View.GONE : View.VISIBLE);
+        addressUnsavedPill.setVisibility(address ? View.VISIBLE : View.GONE);
+
+        ProfileUi.editing(this, name, address);
     }
 
     private void fillFields(User user) {
@@ -378,6 +483,13 @@ public class ProfileDetailsActivity extends AppCompatActivity {
         provinceInput.setText(orEmpty(user.getProvince()));
         cityInput.setText(orEmpty(user.getCity()));
         barangayInput.setText(orEmpty(user.getBarangay()));
+
+        firstNameText.setText(orDash(user.getFirstName()));
+        lastNameText.setText(orDash(user.getLastName()));
+        regionText.setText(orDash(user.getRegion()));
+        provinceText.setText(orDash(user.getProvince()));
+        cityText.setText(orDash(user.getCity()));
+        barangayText.setText(orDash(user.getBarangay()));
     }
 
     private String orEmpty(String value) {

@@ -21,6 +21,7 @@
     <string name="reg_page_contact">Contact details</string>
     <string name="reg_page_address">Home address</string>
     <string name="reg_step_sticker">Step %1$d of 4</string>
+    <string name="reg_step_completed">Step %1$d completed</string>
     <string name="reg_previous">Back</string>
     <string name="reg_email">EMAIL ADDRESS *</string>
     <string name="reg_password">PASSWORD *</string>
@@ -38,6 +39,8 @@
     <string name="reg_barangay">BARANGAY *</string>
     <string name="reg_next">Next</string>
     <string name="reg_create">Create account</string>
+    <string name="reg_legal_agreement">I agree to the Terms and Conditions and Privacy Policy.</string>
+    <string name="reg_legal_required">Please agree to the Terms and Conditions and Privacy Policy to create your account.</string>
     <string name="reg_have_account">Already a member?</string>
     <string name="reg_login">Log in</string>
 

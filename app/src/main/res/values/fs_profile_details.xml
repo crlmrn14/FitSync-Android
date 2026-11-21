@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Profile details screen (tabs: Personal / Address / Face ID). New strings and styles only; the field
+     labels still come from the pd_* strings in fs_strings.xml. -->
+<resources>
+    <string name="pdx_back_desc">Back</string>
+    <string name="pdx_copy_id_desc">Copy member ID</string>
+    <string name="pdx_id_copied">Member ID copied</string>
+
+    <string name="pdx_tab_personal">Personal</string>
+    <string name="pdx_tab_address">Address</string>
+    <string name="pdx_tab_face">Face ID</string>
+
+    <string name="pdx_name">Name</string>
+    <string name="pdx_editing_name">Editing name</string>
+    <string name="pdx_unsaved">Unsaved</string>
+    <string name="pdx_account">Account</string>
+    <string name="pdx_locked">Locked</string>
+
+    <string name="pdx_home_address">Home address</string>
+    <string name="pdx_editing_address">Editing address</string>
+    <string name="pdx_address_note">Your address can be changed anytime. Name and address are the only details you can edit here.</string>
+    <string name="pdx_fix_address">Your address is incomplete. Open the Address tab and fill it in first.</string>
+    <string name="pdx_fix_name">Your name is incomplete. Open the Personal tab and fill it in first.</string>
+
+    <string name="pdx_photo_added">Photo added</string>
+    <string name="pdx_photo_none">No photo yet</string>
+    <string name="pdx_change_photo">Add / change photo</string>
+
+    <!-- Small caps label above a value or a field -->
+    <style name="Pd.Label" parent="">
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:letterSpacing">0.14</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/fs_muted</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <!-- Value under a label -->
+    <style name="Pd.Value" parent="">
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/fs_text</item>
+        <item name="android:layout_marginTop">6dp</item>
+    </style>
+    <!-- Card title ("HOME ADDRESS", "ACCOUNT" ...) -->
+    <style name="Pd.Eyebrow" parent="Pd.Label">
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.16</item>
+    </style>
+    <!-- Small pill ("Unsaved", "Locked", "Photo added") -->
+    <style name="Pd.PillText" parent="">
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textColor">@color/fs_muted</item>
+    </style>
+    <!-- Yellow "Edit" link with a pencil -->
+    <style name="Pd.Link" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_marginEnd">-6dp</item>
+        <item name="android:layout_marginTop">-8dp</item>
+        <item name="android:layout_marginBottom">-8dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+    <style name="Pd.LinkText" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/fs_yellow</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="Pd.Tab" parent="">
+        <item name="android:gravity">center</item>
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:textColor">@color/fs_muted</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- Fields: rounded boxes, label sits above (separate TextView) -->
+    <style name="ShapeAppearanceOverlay.Pd" parent="">
+        <item name="cornerSize">14dp</item>
+    </style>
+    <style name="Pd.TextInputLayout" parent="Fs.TextInputLayout.Profile">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Pd</item>
+    </style>
+    <style name="Pd.TextInputLayout.Dropdown" parent="Fs.TextInputLayout.Dropdown.Profile">
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Pd</item>
+    </style>
+    <style name="Pd.EditText" parent="Fs.EditText.Profile">
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="Pd.EditText.Dropdown" parent="Fs.EditText.Dropdown.Profile">
+        <item name="android:fontFamily">@font/chivomono_semibold</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- Buttons under the edit forms -->
+    <style name="Pd.Button.Primary" parent="Fs.Button.Primary">
+        <item name="android:textSize">22sp</item>
+        <item name="cornerRadius">16dp</item>
+    </style>
+    <style name="Pd.Button.Ghost" parent="Fs.Button.Ghost">
+        <item name="android:textSize">22sp</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="strokeColor">@color/fs_line</item>
+    </style>
+</resources>

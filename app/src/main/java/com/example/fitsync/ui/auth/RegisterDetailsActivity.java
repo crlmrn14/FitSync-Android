@@ -1,13 +1,20 @@
 package com.example.fitsync.ui.auth;
 
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.TextPaint;
+import android.text.method.LinkMovementMethod;
+import android.text.style.ClickableSpan;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -15,10 +22,12 @@ import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.fitsync.R;
 import com.example.fitsync.data.model.User;
+import com.example.fitsync.ui.profile.LegalActivity;
 import com.example.fitsync.util.DateHelper;
 import com.example.fitsync.util.FormOptions;
 import com.example.fitsync.util.FormUtils;
@@ -53,8 +62,13 @@ public class RegisterDetailsActivity extends AppCompatActivity {
     private AutoCompleteTextView genderInput, regionInput;
     private Button registerButton;
     private Button previousButton;
+    private CheckBox legalAgreement;
     private ProgressBar progressBar;
-    private ProgressBar stepProgressBar;
+    private TextView trackerStep2;
+    private TextView trackerStep3;
+    private TextView trackerStep4;
+    private View trackerLine23;
+    private View trackerLine34;
     private TextView formError;
     private TextView stepProgressLabel;
     private TextView stepNumber;
@@ -95,9 +109,14 @@ public class RegisterDetailsActivity extends AppCompatActivity {
         barangayInput = findViewById(R.id.barangayInput);
         registerButton = findViewById(R.id.registerButton);
         previousButton = findViewById(R.id.previousButton);
+        legalAgreement = findViewById(R.id.legalAgreement);
         progressBar = findViewById(R.id.progressBar);
         formError = findViewById(R.id.formError);
-        stepProgressBar = findViewById(R.id.stepProgressBar);
+        trackerStep2 = findViewById(R.id.trackerStep2);
+        trackerStep3 = findViewById(R.id.trackerStep3);
+        trackerStep4 = findViewById(R.id.trackerStep4);
+        trackerLine23 = findViewById(R.id.trackerLine23);
+        trackerLine34 = findViewById(R.id.trackerLine34);
         stepProgressLabel = findViewById(R.id.stepProgressLabel);
         stepNumber = findViewById(R.id.stepNumber);
         stepSticker = findViewById(R.id.stepSticker);
@@ -140,6 +159,9 @@ public class RegisterDetailsActivity extends AppCompatActivity {
         // Birthdate can be typed (MM/DD/YYYY) OR picked from the calendar icon
         birthdateLayout.setEndIconOnClickListener(v -> showDatePicker());
 
+        setupLegalAgreementLinks();
+        legalAgreement.setOnCheckedChangeListener((button, checked) -> updateRegisterButtonEnabled());
+
         registerButton.setOnClickListener(v -> continueRegistration());
         previousButton.setOnClickListener(v -> showPage(page - 1));
         backLink.setOnClickListener(v -> {
@@ -159,7 +181,7 @@ public class RegisterDetailsActivity extends AppCompatActivity {
 
         viewModel.isLoading().observe(this, loading -> {
             progressBar.setVisibility(loading ? View.VISIBLE : View.GONE);
-            registerButton.setEnabled(!loading);
+            updateRegisterButtonEnabled(Boolean.TRUE.equals(loading));
             previousButton.setEnabled(!loading);
         });
         // Errors from Firebase (e.g. "email already in use") show in red above the button
@@ -222,18 +244,49 @@ public class RegisterDetailsActivity extends AppCompatActivity {
         }
         setFieldVisible(emailLayout, page == 1);
         addressSectionTitle.setVisibility(page == 2 ? View.VISIBLE : View.GONE);
+        legalAgreement.setVisibility(page == 2 ? View.VISIBLE : View.GONE);
         previousButton.setVisibility(page == 0 ? View.GONE : View.VISIBLE);
         registerButton.setText(page == 2 ? R.string.reg_create : R.string.reg_next);
+        updateRegisterButtonEnabled();
 
         int step = page + 2;
         int label = page == 0 ? R.string.reg_page_about
                 : page == 1 ? R.string.reg_page_contact : R.string.reg_page_address;
         stepProgressLabel.setText(getString(R.string.reg_progress, step, getString(label)));
-        stepProgressBar.setProgress(step);
+        updateStepTracker(step);
         stepNumber.setText(String.format(Locale.US, "%02d", step));
         stepSticker.setText(getString(R.string.reg_step_sticker, step));
         formError.setVisibility(View.GONE);
         scrollView.post(() -> scrollView.smoothScrollTo(0, 0));
+    }
+
+    private void updateStepTracker(int currentStep) {
+        updateTrackerStep(trackerStep2, 2, currentStep);
+        updateTrackerStep(trackerStep3, 3, currentStep);
+        updateTrackerStep(trackerStep4, 4, currentStep);
+        trackerLine23.setBackgroundColor(ContextCompat.getColor(this,
+                currentStep > 2 ? R.color.fs_yellow : R.color.fs_line));
+        trackerLine34.setBackgroundColor(ContextCompat.getColor(this,
+                currentStep > 3 ? R.color.fs_yellow : R.color.fs_line));
+    }
+
+    private void updateTrackerStep(TextView indicator, int step, int currentStep) {
+        boolean complete = step < currentStep;
+        boolean current = step == currentStep;
+        indicator.setText(complete ? "✓" : String.valueOf(step));
+        indicator.setTextColor(ContextCompat.getColor(this,
+                complete || current ? R.color.fs_bg : R.color.fs_muted));
+
+        GradientDrawable background = new GradientDrawable();
+        background.setShape(GradientDrawable.OVAL);
+        background.setColor(ContextCompat.getColor(this,
+                complete || current ? R.color.fs_yellow : R.color.fs_surface));
+        if (!complete && !current) {
+            background.setStroke(Math.max(1, (int) (getResources().getDisplayMetrics().density * 1.5f)),
+                    ContextCompat.getColor(this, R.color.fs_line));
+        }
+        indicator.setBackground(background);
+        indicator.setContentDescription(getString(complete ? R.string.reg_step_completed : R.string.reg_step_sticker, step));
     }
 
     private static String[] fieldsForPage(int page) {
@@ -268,7 +321,48 @@ public class RegisterDetailsActivity extends AppCompatActivity {
             scrollTo(firstWithError); // bring the first problem into view
             return;
         }
+        if (!legalAgreement.isChecked()) {
+            FormUtils.showBanner(formError, getString(R.string.reg_legal_required));
+            scrollView.post(() -> scrollView.smoothScrollTo(0, legalAgreement.getTop()));
+            return;
+        }
         viewModel.register(email, password, details);
+    }
+
+    private void setupLegalAgreementLinks() {
+        String text = getString(R.string.reg_legal_agreement);
+        SpannableString linkedText = new SpannableString(text);
+        addLegalLink(linkedText, getString(R.string.about_terms), LegalActivity.TYPE_TERMS);
+        addLegalLink(linkedText, getString(R.string.about_privacy), LegalActivity.TYPE_PRIVACY);
+        legalAgreement.setText(linkedText);
+        legalAgreement.setMovementMethod(LinkMovementMethod.getInstance());
+        legalAgreement.setHighlightColor(Color.TRANSPARENT);
+    }
+
+    private void addLegalLink(SpannableString text, String label, String type) {
+        int start = text.toString().indexOf(label);
+        if (start < 0) return;
+        text.setSpan(new ClickableSpan() {
+            @Override
+            public void onClick(View widget) {
+                startActivity(LegalActivity.newIntent(RegisterDetailsActivity.this, type));
+            }
+
+            @Override
+            public void updateDrawState(TextPaint drawState) {
+                drawState.setColor(ContextCompat.getColor(RegisterDetailsActivity.this, R.color.fs_yellow));
+                drawState.setUnderlineText(true);
+            }
+        }, start, start + label.length(), SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE);
+    }
+
+    private void updateRegisterButtonEnabled() {
+        updateRegisterButtonEnabled(false);
+    }
+
+    private void updateRegisterButtonEnabled(boolean loading) {
+        registerButton.setEnabled(!loading && (page != 2 || legalAgreement.isChecked()));
+        registerButton.setAlpha(registerButton.isEnabled() ? 1f : 0.55f);
     }
 
     private User collectDetails() {

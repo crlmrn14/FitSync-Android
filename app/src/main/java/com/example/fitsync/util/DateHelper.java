@@ -32,6 +32,16 @@ public class DateHelper {
         return date == null ? null : utcFormat("yyyy-MM-dd").format(date);
     }
 
+    /** True when the typed birthdate is valid and the person is at least 18 years old today (UTC). */
+    public static boolean isAtLeast18(String text) {
+        Date birthdate = parseDisplay(text);
+        if (birthdate == null) return false;
+
+        Calendar cutoff = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+        cutoff.add(Calendar.YEAR, -18);
+        return !birthdate.after(cutoff.getTime());
+    }
+
     /** "03/15/2002" -> UTC milliseconds (for the calendar picker). Null if invalid. */
     public static Long displayToMillis(String text) {
         Date date = parseDisplay(text);

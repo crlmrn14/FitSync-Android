@@ -103,6 +103,11 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Terms and Conditions / Privacy Policy (Profile > About) -->
+        <activity
+            android:name=".ui.profile.LegalActivity"
+            android:exported="false" />
+
         <!-- Membership purchase flow -->
         <activity
             android:name=".ui.membership.MembershipPurchaseActivity"

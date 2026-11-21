@@ -2,12 +2,7 @@ package com.example.fitsync.theme;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.ColorFilter;
-import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
@@ -15,7 +10,6 @@ import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.view.Gravity;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 /**
@@ -103,10 +97,10 @@ final class SkinArt {
         }
     }
 
-    /** Hazard tape for an ImageView (res/drawable/bg_tape.xml, 800 x 66). */
+    /** Solid themed banner for the sign-up action. */
     static Drawable tape(Context ctx, AppTheme t) {
         float d = ctx.getResources().getDisplayMetrics().density;
-        return new Tape(t.acc, t.btnt, px(d, 800), px(d, 66), 800, 66);
+        return rect(t.acc, 0, 0);
     }
 
     /** Bottom bar: card colour with a hairline on top (bg_nav_bar). */
@@ -158,46 +152,4 @@ final class SkinArt {
         return l;
     }
 
-    /** Yellow tape with dark diagonal stripes, drawn like the vector in res/drawable/bg_tape.xml. */
-    private static final class Tape extends Drawable {
-        private final Paint base = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint stripe = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final int w, h;
-        private final float vw, vh;
-        private final Path path = new Path();
-
-        Tape(int baseColor, int stripeColor, int w, int h, float vw, float vh) {
-            base.setColor(baseColor);
-            stripe.setColor(stripeColor);
-            this.w = w;
-            this.h = h;
-            this.vw = vw;
-            this.vh = vh;
-        }
-
-        @Override
-        public void draw(@NonNull Canvas c) {
-            android.graphics.Rect b = getBounds();
-            c.save();
-            c.translate(b.left, b.top);
-            c.scale(b.width() / vw, b.height() / vh);
-            c.drawRect(0, 0, vw, vh, base);
-            for (float x0 = -66; x0 < vw; x0 += 34) {
-                path.reset();
-                path.moveTo(x0, vh);
-                path.lineTo(x0 + 66, 0);
-                path.lineTo(x0 + 83, 0);
-                path.lineTo(x0 + 17, vh);
-                path.close();
-                c.drawPath(path, stripe);
-            }
-            c.restore();
-        }
-
-        @Override public int getIntrinsicWidth() { return w; }
-        @Override public int getIntrinsicHeight() { return h; }
-        @Override public void setAlpha(int alpha) { base.setAlpha(alpha); stripe.setAlpha(alpha); }
-        @Override public void setColorFilter(@Nullable ColorFilter cf) { base.setColorFilter(cf); stripe.setColorFilter(cf); }
-        @Override public int getOpacity() { return PixelFormat.OPAQUE; }
-    }
 }

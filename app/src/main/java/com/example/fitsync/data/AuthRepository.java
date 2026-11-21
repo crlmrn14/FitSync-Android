@@ -129,7 +129,7 @@ public class AuthRepository {
                     callback.onError("Could not save profile: " + e.getMessage());
                 });
     }
-
+        //System.out.println("Ano ba");
     public void login(String email, String password, ResultCallback callback) {
         auth.signInWithEmailAndPassword(email, password)
                 .addOnSuccessListener(result -> callback.onSuccess())

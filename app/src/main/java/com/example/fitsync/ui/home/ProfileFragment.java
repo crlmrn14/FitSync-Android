@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.fitsync.R;
 import com.example.fitsync.ui.auth.LandingActivity;
+import com.example.fitsync.ui.profile.LegalActivity;
 import com.example.fitsync.ui.profile.ProfileDetailsActivity;
 import com.example.fitsync.util.DateHelper;
 import com.example.fitsync.util.MemberQr;
@@ -60,6 +61,12 @@ public class ProfileFragment extends Fragment {
 
         detailsButton.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), ProfileDetailsActivity.class)));
+
+        // About Bright Fitness / FitSync
+        view.findViewById(R.id.termsRow).setOnClickListener(v ->
+                startActivity(LegalActivity.newIntent(requireContext(), LegalActivity.TYPE_TERMS)));
+        view.findViewById(R.id.privacyRow).setOnClickListener(v ->
+                startActivity(LegalActivity.newIntent(requireContext(), LegalActivity.TYPE_PRIVACY)));
 
         logoutButton.setOnClickListener(v -> showLogoutConfirmationDialog());
     }

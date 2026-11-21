@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -7,154 +7,144 @@
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <!-- Yellow header: outlined "BRIGHT", MEMBER LOGIN tag, rotated logo plate -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="300dp"
-        android:background="@drawable/bg_login_header"
-        android:tag="skin:bg_login_header">
-
-        <com.example.fitsync.ui.widget.OutlineTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom|start"
-            android:layout_marginStart="-6dp"
-            android:layout_marginBottom="30dp"
-            android:fontFamily="@font/bigshoulders_black"
-            android:includeFontPadding="false"
-            android:letterSpacing="-0.012"
-            android:maxLines="1"
-            android:text="@string/brand_line1"
-            android:textAllCaps="true"
-            android:textColor="@color/fs_ink"
-            android:textSize="168dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top|start"
-            android:layout_marginStart="22dp"
-            android:layout_marginTop="24dp"
-            android:background="@color/fs_ink"
-            android:fontFamily="@font/chivomono_semibold"
-            android:letterSpacing="0.27"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="6dp"
-            android:text="@string/login_tag"
-            android:textAllCaps="true"
-            android:textColor="@color/fs_yellow"
-            android:textSize="11sp" />
-
-        <ImageView
-            android:layout_width="134dp"
-            android:layout_height="146dp"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="36dp"
-            android:layout_marginEnd="24dp"
-            android:background="@drawable/bg_logo_plate"
-            android:contentDescription="@string/brand_line2"
-            android:paddingStart="12dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="22dp"
-            android:paddingBottom="22dp"
-            android:rotation="3"
-            android:scaleType="fitCenter"
-            android:src="@drawable/logo_bright"
-            android:tag="skin:bg_logo_plate" />
-    </FrameLayout>
-
-    <!-- Negative top margin tucks the form under the slanted header edge (as in the HTML) -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="-30dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
         android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="22dp"
-            android:paddingEnd="22dp"
-            android:paddingBottom="18dp">
+            android:paddingHorizontal="24dp"
+            android:paddingTop="22dp"
+            android:paddingBottom="24dp">
 
+            <!-- Top bar: back + minimal Bright mark -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/backButton"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:contentDescription="@string/login_back"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:padding="0dp"
+                    app:backgroundTint="@color/fs_surface"
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_eq_back"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp"
+                    app:iconSize="22dp"
+                    app:iconTint="@color/fs_text"
+                    app:rippleColor="@color/fs_yellow" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|center_vertical"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="26dp"
+                        android:layout_height="28dp"
+                        android:contentDescription="@string/brand_line2"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/logo_bright" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFamily="@font/bigshoulders_black"
+                        android:includeFontPadding="false"
+                        android:text="@string/brand_line1"
+                        android:textAllCaps="true"
+                        android:textColor="@color/fs_text"
+                        android:textSize="24dp" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Title -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
                 android:fontFamily="@font/bigshoulders_black"
                 android:includeFontPadding="false"
                 android:text="@string/login_title_1"
                 android:textAllCaps="true"
                 android:textColor="@color/fs_text"
-                android:textSize="60dp" />
+                android:textSize="64dp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-6dp"
+                android:layout_marginTop="-4dp"
                 android:fontFamily="@font/bigshoulders_black"
                 android:includeFontPadding="false"
                 android:text="@string/login_title_2"
                 android:textAllCaps="true"
-                android:textColor="@color/fs_yellow"
-                android:textSize="60dp" />
+                android:textColor="@color/fs_text"
+                android:textSize="64dp" />
 
-            <LinearLayout
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/schibstedgrotesk_regular"
+                android:text="Log in to see your plan and check in."
+                android:textColor="@color/fs_muted"
+                android:textSize="14sp" />
+
+            <!-- Email -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:fontFamily="@font/schibstedgrotesk_semibold"
+                android:text="@string/login_email_label"
+                android:textColor="@color/fs_muted"
+                android:textSize="13sp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:addStatesFromChildren="true"
-                android:background="@drawable/bg_field"
-                android:minHeight="56dp"
-                android:orientation="horizontal"
-                android:tag="skin:bg_field">
+                android:layout_marginTop="8dp"
+                app:boxBackgroundColor="@color/fs_surface"
+                app:boxCornerRadiusBottomEnd="16dp"
+                app:boxCornerRadiusBottomStart="16dp"
+                app:boxCornerRadiusTopEnd="16dp"
+                app:boxCornerRadiusTopStart="16dp"
+                app:boxStrokeColor="@color/fs_line"
+                app:boxStrokeWidth="1.5dp"
+                app:boxStrokeWidthFocused="1.5dp"
+                app:hintEnabled="false"
+                app:startIconDrawable="@drawable/ic_mail"
+                app:startIconTint="@color/fs_yellow">
 
-                <ImageView
-                    android:layout_width="46dp"
-                    android:layout_height="match_parent"
-                    android:background="@color/fs_yellow"
-                    android:importantForAccessibility="no"
-                    android:scaleType="center"
-                    android:src="@drawable/ic_mail"
-                    android:tag="skin:ic_mail" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="7dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/chivomono_regular"
-                        android:letterSpacing="0.22"
-                        android:text="@string/login_email_label"
-                        android:textAllCaps="true"
-                        android:textColor="@color/fs_muted"
-                        android:textSize="9sp" />
-
-                    <EditText
-                        android:id="@+id/emailInput"
-                        android:layout_width="match_parent"
-                        android:layout_height="26dp"
-                        android:autofillHints="emailAddress"
-                        android:background="@null"
-                        android:fontFamily="@font/chivomono_regular"
-                        android:hint="@string/login_email_hint"
-                        android:imeOptions="actionNext"
-                        android:inputType="textEmailAddress"
-                        android:maxLines="1"
-                        android:padding="0dp"
-                        android:textColor="@color/fs_text"
-                        android:textColorHint="@color/fs_muted"
-                        android:textSize="14sp" />
-                </LinearLayout>
-            </LinearLayout>
+                <EditText
+                    android:id="@+id/emailInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:autofillHints="emailAddress"
+                    android:fontFamily="@font/schibstedgrotesk_regular"
+                    android:hint="@string/login_email_hint"
+                    android:imeOptions="actionNext"
+                    android:inputType="textEmailAddress"
+                    android:maxLines="1"
+                    android:textColor="@color/fs_text"
+                    android:textColorHint="@color/fs_muted"
+                    android:textSize="16sp" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
                 android:id="@+id/emailError"
@@ -162,85 +152,71 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="4dp"
-                android:fontFamily="@font/chivomono_regular"
+                android:fontFamily="@font/schibstedgrotesk_regular"
                 android:textColor="@color/fs_red"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:visibility="gone" />
 
-            <LinearLayout
+            <!-- Password -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/schibstedgrotesk_semibold"
+                android:text="@string/login_password_label"
+                android:textColor="@color/fs_muted"
+                android:textSize="13sp" />
+
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:addStatesFromChildren="true"
-                android:background="@drawable/bg_field"
-                android:minHeight="56dp"
-                android:orientation="horizontal"
-                android:tag="skin:bg_field">
+                android:layout_marginTop="8dp">
 
-                <ImageView
-                    android:layout_width="46dp"
-                    android:layout_height="match_parent"
-                    android:background="@color/fs_yellow"
-                    android:importantForAccessibility="no"
-                    android:scaleType="center"
-                    android:src="@drawable/ic_lock"
-                    android:tag="skin:ic_lock" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="7dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/chivomono_regular"
-                        android:letterSpacing="0.22"
-                        android:text="@string/login_password_label"
-                        android:textAllCaps="true"
-                        android:textColor="@color/fs_muted"
-                        android:textSize="9sp" />
+                    app:boxBackgroundColor="@color/fs_surface"
+                    app:boxCornerRadiusBottomEnd="16dp"
+                    app:boxCornerRadiusBottomStart="16dp"
+                    app:boxCornerRadiusTopEnd="16dp"
+                    app:boxCornerRadiusTopStart="16dp"
+                    app:boxStrokeColor="@color/fs_line"
+                    app:boxStrokeWidth="1.5dp"
+                    app:boxStrokeWidthFocused="1.5dp"
+                    app:hintEnabled="false"
+                    app:startIconDrawable="@drawable/ic_lock"
+                    app:startIconTint="@color/fs_yellow">
 
                     <EditText
                         android:id="@+id/passwordInput"
                         android:layout_width="match_parent"
-                        android:layout_height="26dp"
+                        android:layout_height="56dp"
                         android:autofillHints="password"
-                        android:background="@null"
-                        android:fontFamily="@font/chivomono_regular"
+                        android:fontFamily="@font/schibstedgrotesk_regular"
                         android:hint="@string/login_password_hint"
                         android:imeOptions="actionDone"
                         android:inputType="textPassword"
                         android:maxLines="1"
-                        android:padding="0dp"
+                        android:paddingEnd="72dp"
                         android:textColor="@color/fs_text"
                         android:textColorHint="@color/fs_muted"
-                        android:textSize="14sp" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="1.5dp"
-                    android:layout_height="match_parent"
-                    android:background="@color/fs_line" />
+                        android:textSize="16sp" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <TextView
                     android:id="@+id/passwordToggle"
-                    android:layout_width="70dp"
-                    android:layout_height="match_parent"
+                    android:layout_width="64dp"
+                    android:layout_height="56dp"
+                    android:layout_gravity="end|top"
                     android:clickable="true"
                     android:focusable="true"
-                    android:fontFamily="@font/chivomono_regular"
+                    android:fontFamily="@font/schibstedgrotesk_semibold"
                     android:gravity="center"
-                    android:letterSpacing="0.18"
                     android:text="@string/login_show"
-                    android:textAllCaps="true"
-                    android:textColor="@color/fs_yellow"
-                    android:textSize="11sp" />
-            </LinearLayout>
+                    android:textColor="@color/fs_muted"
+                    android:textSize="13sp" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/passwordError"
@@ -248,9 +224,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="4dp"
-                android:fontFamily="@font/chivomono_regular"
+                android:fontFamily="@font/schibstedgrotesk_regular"
                 android:textColor="@color/fs_red"
-                android:textSize="11sp"
+                android:textSize="12sp"
                 android:visibility="gone" />
 
             <TextView
@@ -260,56 +236,80 @@
                 android:layout_gravity="end"
                 android:clickable="true"
                 android:focusable="true"
-                android:fontFamily="@font/chivomono_regular"
-                android:letterSpacing="0.18"
-                android:paddingVertical="10dp"
+                android:fontFamily="@font/schibstedgrotesk_semibold"
+                android:paddingVertical="14dp"
                 android:text="@string/login_forgot_password"
-                android:textAllCaps="true"
                 android:textColor="@color/fs_yellow"
-                android:textSize="11sp" />
+                android:textSize="14sp" />
 
-            <!-- Login button on hazard tape -->
-            <FrameLayout
+            <!-- Primary pill -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/loginButton"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:fontFamily="@font/schibstedgrotesk_semibold"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="@string/login_button"
+                android:textAllCaps="false"
+                android:textColor="@color/fs_btn_text"
+                android:textSize="16sp"
+                app:backgroundTint="@color/fs_btn_bg"
+                app:cornerRadius="27dp"
+                app:rippleColor="@color/fs_ink" />
+
+            <!-- or divider -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp">
+                android:layout_marginVertical="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="66dp"
-                    android:importantForAccessibility="no"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/bg_tape"
-                    android:tag="skin:bg_tape" />
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:background="@color/fs_line" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/loginButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="54dp"
-                    android:layout_marginHorizontal="26dp"
-                    android:layout_marginVertical="6dp"
-                    android:fontFamily="@font/bigshoulders_black"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:letterSpacing="0.077"
-                    android:text="@string/login_button"
-                    android:textAllCaps="true"
-                    android:textColor="@color/fs_btn_text"
-                    android:textSize="26sp"
-                    app:backgroundTint="@color/fs_btn_bg"
-                    app:cornerRadius="0dp"
-                    app:rippleColor="@color/fs_ink" />
-            </FrameLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="14dp"
+                    android:fontFamily="@font/schibstedgrotesk_regular"
+                    android:text="or"
+                    android:textColor="@color/fs_muted"
+                    android:textSize="13sp" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"
+                    android:background="@color/fs_line" />
+            </LinearLayout>
 
             <!-- Face login (needs the email typed above) -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/faceLoginButton"
-                style="@style/Fs.Button.GhostYellow"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
-                android:layout_marginTop="10dp"
+                android:fontFamily="@font/schibstedgrotesk_semibold"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:text="@string/face_login_button"
-                android:textSize="24sp" />
+                android:textAllCaps="false"
+                android:textColor="@color/fs_text"
+                android:textSize="16sp"
+                app:cornerRadius="27dp"
+                app:icon="@drawable/ic_scan"
+                app:iconGravity="textStart"
+                app:iconPadding="10dp"
+                app:iconSize="22dp"
+                app:iconTint="@color/fs_text"
+                app:rippleColor="@color/fs_yellow"
+                app:strokeColor="@color/fs_line"
+                app:strokeWidth="1dp" />
 
             <ProgressBar
                 android:id="@+id/progressBar"
@@ -317,28 +317,31 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="12dp"
                 android:indeterminateTint="@color/fs_yellow"
                 android:visibility="gone" />
 
-            <!-- NEW HERE? CREATE AN ACCOUNT -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:minHeight="24dp" />
+
+            <!-- New here? Create an account -->
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="6dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/chivomono_regular"
-                    android:letterSpacing="0.27"
+                    android:fontFamily="@font/schibstedgrotesk_regular"
                     android:text="@string/login_new_here"
-                    android:textAllCaps="true"
                     android:textColor="@color/fs_muted"
-                    android:textSize="11sp" />
+                    android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/registerLink"
@@ -346,29 +349,12 @@
                     android:layout_height="wrap_content"
                     android:clickable="true"
                     android:focusable="true"
-                    android:fontFamily="@font/chivomono_regular"
-                    android:letterSpacing="0.27"
+                    android:fontFamily="@font/schibstedgrotesk_semibold"
                     android:padding="8dp"
                     android:text="@string/login_create_account"
-                    android:textAllCaps="true"
                     android:textColor="@color/fs_yellow"
-                    android:textSize="11sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
-
-            <!-- NEW id: backButton -->
-            <TextView
-                android:id="@+id/backButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="true"
-                android:focusable="true"
-                android:fontFamily="@font/chivomono_regular"
-                android:letterSpacing="0.27"
-                android:paddingVertical="8dp"
-                android:text="@string/login_back"
-                android:textAllCaps="true"
-                android:textColor="@color/fs_muted"
-                android:textSize="11sp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

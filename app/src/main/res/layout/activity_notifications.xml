@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Notification center: back + title, All / Unread, Mark all as read, list. Same header style as Attendance. -->
+<!-- Notification center: back + settings, title, All / Unread text tabs, Mark all as read, hairline list. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/fs_bg"
@@ -11,9 +12,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="22dp"
-        android:paddingTop="20dp"
-        android:paddingEnd="14dp">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="14dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -21,18 +21,29 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/backButton"
-                style="@style/Fs.Label"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:contentDescription="@string/notif_back"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                app:backgroundTint="@color/fs_surface"
+                app:cornerRadius="14dp"
+                app:icon="@drawable/ic_eq_back"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="22dp"
+                app:iconTint="@color/fs_text"
+                app:rippleColor="@color/fs_yellow" />
+
+            <View
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:letterSpacing="0.25"
-                android:paddingVertical="8dp"
-                android:text="@string/notif_back"
-                android:textSize="12sp" />
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
             <ImageButton
                 android:id="@+id/settingsButton"
@@ -47,9 +58,10 @@
             style="@style/Fs.Display"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="14dp"
+            android:lineSpacingMultiplier="0.86"
             android:text="@string/notif_title"
-            android:textSize="48dp" />
+            android:textSize="44dp" />
     </LinearLayout>
 
     <!-- Phone notifications are blocked: explain + button -->
@@ -57,14 +69,10 @@
         android:id="@+id/permissionBanner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="22dp"
-        android:layout_marginTop="14dp"
-        android:layout_marginEnd="22dp"
-        android:background="@drawable/bg_fs_card"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="14dp"
-        android:tag="skin:bg_fs_card"
         android:visibility="gone">
 
         <LinearLayout
@@ -89,12 +97,15 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/permissionButton"
-            style="@style/Fs.Button.GhostYellow"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
             android:layout_marginStart="10dp"
+            android:fontFamily="@font/chivomono_semibold"
             android:text="@string/notif_push_off_action"
-            android:textSize="16sp" />
+            android:textAllCaps="false"
+            android:textColor="@color/fs_yellow"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <!-- Shown only when this phone could not be registered for push messages (exact reason; tap to retry) -->
@@ -102,77 +113,70 @@
         android:id="@+id/deviceStatusText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="22dp"
-        android:layout_marginTop="14dp"
-        android:layout_marginEnd="22dp"
-        android:background="@drawable/bg_fs_card"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="12dp"
         android:clickable="true"
         android:focusable="true"
-        android:fontFamily="@font/chivomono_regular"
-        android:padding="14dp"
-        android:tag="skin:bg_fs_card"
+        android:fontFamily="@font/schibstedgrotesk_regular"
         android:textColor="@color/fs_red"
         android:textIsSelectable="false"
         android:textSize="12sp"
         android:visibility="gone" />
 
-    <!-- All / Unread -->
+    <!-- All / Unread: text tabs, gold underline on the selected one -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginStart="22dp"
-        android:layout_marginTop="14dp"
-        android:layout_marginEnd="22dp"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="12dp"
         android:orientation="horizontal">
 
         <TextView
             android:id="@+id/filterAllTab"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginEnd="8dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_mode_tab"
+            android:background="@drawable/bg_notif_tab"
             android:clickable="true"
             android:focusable="true"
             android:fontFamily="@font/chivomono_semibold"
             android:gravity="center"
-            android:letterSpacing="0.18"
+            android:letterSpacing="0.14"
             android:text="@string/notif_filter_all"
             android:textAllCaps="true"
-            android:textColor="@color/fs_mode_tab_text"
-            android:textSize="12sp"
-            android:tag="skin:bg_mode_tab" />
+            android:textColor="@color/fs_notif_tab_text"
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/filterUnreadTab"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/bg_mode_tab"
+            android:background="@drawable/bg_notif_tab"
             android:clickable="true"
             android:focusable="true"
             android:fontFamily="@font/chivomono_semibold"
             android:gravity="center"
-            android:letterSpacing="0.18"
+            android:letterSpacing="0.14"
             android:text="@string/notif_filter_unread"
             android:textAllCaps="true"
-            android:textColor="@color/fs_mode_tab_text"
-            android:textSize="12sp"
-            android:tag="skin:bg_mode_tab" />
+            android:textColor="@color/fs_notif_tab_text"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/markAllButton"
-        style="@style/Fs.Label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="end"
-        android:layout_marginEnd="22dp"
+        android:layout_marginEnd="20dp"
         android:clickable="true"
         android:focusable="true"
-        android:paddingVertical="12dp"
+        android:fontFamily="@font/chivomono_semibold"
+        android:paddingVertical="14dp"
         android:text="@string/notif_mark_all"
-        android:textColor="@color/fs_yellow" />
+        android:textColor="@color/fs_yellow"
+        android:textSize="12sp" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -184,8 +188,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingStart="22dp"
-            android:paddingEnd="22dp"
+            android:paddingHorizontal="20dp"
             android:paddingBottom="24dp" />
 
         <ProgressBar
@@ -202,7 +205,7 @@
             style="@style/Vs.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="40dp"
+            android:layout_marginTop="60dp"
             android:gravity="center"
             android:paddingHorizontal="40dp"
             android:text="@string/notif_empty_all"

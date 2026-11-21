@@ -229,12 +229,103 @@
             android:layout_marginTop="24dp"
             android:text="@string/pass_details" />
 
+        <!-- About Bright Fitness / FitSync (below Profile details) -->
+        <TextView
+            android:id="@+id/aboutLabel"
+            style="@style/Fs.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="26dp"
+            android:text="@string/about_label" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="vertical">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/fs_line" />
+
+            <LinearLayout
+                android:id="@+id/termsRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="16dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/chivomono_regular"
+                    android:text="@string/about_terms"
+                    android:textColor="@color/fs_text"
+                    android:textSize="13sp" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_eq_chevron_right"
+                    app:tint="@color/fs_yellow" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/fs_line" />
+
+            <LinearLayout
+                android:id="@+id/privacyRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="16dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/chivomono_regular"
+                    android:text="@string/about_privacy"
+                    android:textColor="@color/fs_text"
+                    android:textSize="13sp" />
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_eq_chevron_right"
+                    app:tint="@color/fs_yellow" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/fs_line" />
+        </LinearLayout>
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/logoutButton"
             style="@style/Fs.Button.TextRed"
             android:layout_width="match_parent"
             android:layout_height="46dp"
             android:layout_marginTop="6dp"
-            android:text="@string/pass_logout" />
+            android:text="@string/pass_logout"
+            app:icon="@drawable/ic_logout"
+            app:iconGravity="textStart"
+            app:iconPadding="8dp"
+            app:iconTint="@color/fs_red" />
     </LinearLayout>
 </ScrollView>

@@ -1,0 +1,10 @@
+function isStaff() {
+  return request.auth != null
+      && request.auth.token.email in ['brightfitness69@gmail.com', 'montag302@gmail.com', 'brightfitness69+test@gmail.com'];
+}
+
+// Admin only
+function isAdmin() {
+  return request.auth != null
+      && request.auth.token.email in ['brightfitness69@gmail.com'];
+}

@@ -11,21 +11,23 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="22dp">
+        android:paddingHorizontal="24dp"
+        android:paddingTop="22dp"
+        android:paddingBottom="28dp">
 
-        <!-- Logo + wordmark + tagline -->
+        <!-- Logo + wordmark + tagline (left aligned) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:gravity="center"
+            android:gravity="center_vertical|start"
             android:orientation="vertical">
 
             <ImageView
                 android:layout_width="150dp"
                 android:layout_height="160dp"
                 android:contentDescription="@string/brand_line2"
-                android:scaleType="fitCenter"
+                android:scaleType="fitStart"
                 android:src="@drawable/logo_bright" />
 
             <TextView
@@ -34,7 +36,6 @@
                 android:layout_marginTop="14dp"
                 android:fontFamily="@font/bigshoulders_black"
                 android:includeFontPadding="false"
-                android:letterSpacing="0.011"
                 android:text="@string/brand_line1"
                 android:textAllCaps="true"
                 android:textColor="@color/fs_text"
@@ -43,10 +44,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-10dp"
+                android:layout_marginTop="-6dp"
                 android:fontFamily="@font/bigshoulders_black"
                 android:includeFontPadding="false"
-                android:letterSpacing="0.011"
                 android:text="@string/brand_line2"
                 android:textAllCaps="true"
                 android:textColor="@color/fs_yellow"
@@ -55,67 +55,48 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:fontFamily="@font/chivomono_regular"
-                android:gravity="center"
-                android:letterSpacing="0.18"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/schibstedgrotesk_regular"
+                android:gravity="start"
+                android:lineSpacingMultiplier="1.15"
                 android:text="@string/landing_tagline"
-                android:textAllCaps="true"
                 android:textColor="@color/fs_muted"
-                android:textSize="11sp" />
+                android:textSize="18sp" />
         </LinearLayout>
 
-        <!-- Primary button on hazard tape -->
-        <FrameLayout
+        <!-- Primary pill button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/createAccountButton"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp">
+            android:layout_height="54dp"
+            android:fontFamily="@font/schibstedgrotesk_semibold"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/landing_create_account"
+            android:textAllCaps="false"
+            android:textColor="@color/fs_btn_text"
+            android:textSize="16sp"
+            app:backgroundTint="@color/fs_btn_bg"
+            app:cornerRadius="27dp"
+            app:rippleColor="@color/fs_ink" />
 
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="66dp"
-                android:importantForAccessibility="no"
-                android:scaleType="centerCrop"
-                android:src="@drawable/bg_tape"
-                android:tag="skin:bg_tape" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/createAccountButton"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginHorizontal="26dp"
-                android:layout_marginVertical="6dp"
-                android:fontFamily="@font/bigshoulders_black"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:letterSpacing="0.077"
-                android:text="Sign up"
-                android:textAllCaps="true"
-                android:textColor="@color/fs_btn_text"
-                android:textSize="26sp"
-                app:backgroundTint="@color/fs_btn_bg"
-                app:cornerRadius="0dp"
-                app:rippleColor="@color/fs_ink" />
-        </FrameLayout>
-
-        <!-- Secondary (ghost) button -->
+        <!-- Secondary (ghost) pill button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/loginButton"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="54dp"
-            android:layout_marginTop="18dp"
-            android:fontFamily="@font/bigshoulders_black"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/schibstedgrotesk_semibold"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:letterSpacing="0.077"
             android:text="@string/landing_login"
-            android:textAllCaps="true"
+            android:textAllCaps="false"
             android:textColor="@color/fs_text"
-            android:textSize="26sp"
-            app:cornerRadius="0dp"
+            android:textSize="16sp"
+            app:cornerRadius="27dp"
             app:rippleColor="@color/fs_yellow"
-            app:strokeColor="@color/fs_text"
-            app:strokeWidth="1.5dp" />
+            app:strokeColor="@color/fs_line"
+            app:strokeWidth="1dp" />
     </LinearLayout>
 </LinearLayout>

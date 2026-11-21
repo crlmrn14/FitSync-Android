@@ -190,6 +190,8 @@ public class AuthViewModel extends ViewModel {
             errors.put(FormUtils.BIRTHDATE, "Birthdate is required");
         } else if (DateHelper.displayToIso(details.getBirthdate()) == null) {
             errors.put(FormUtils.BIRTHDATE, "Enter a valid birthdate (MM/DD/YYYY)");
+        } else if (!DateHelper.isAtLeast18(details.getBirthdate())) {
+            errors.put(FormUtils.BIRTHDATE, "You must be at least 18 years old to register");
         }
 
         if (isBlank(details.getGender())) errors.put(FormUtils.GENDER, "Please select your gender");

@@ -12,10 +12,35 @@ service cloud.firestore {
           && request.auth.token.email_verified == true;
     }
 
-    // Admin website check
-    function isAdminSite() {
+    // =====================================================================
+    // ADMIN WEBSITE (static site on Firebase Hosting, signs in with Firebase Auth)
+    // Keep the staff email lists in this file the same as admin_emails in public/js/config.js.
+    // A desk session is valid for 8 hours after sign-in (session_max_hours).
+    // =====================================================================
+
+    // (No email_verified check: staff logins are created by the owner in the Firebase console,
+    //  and the sign-in's second step is the emailed verification code.)
+    function deskEmail() {
       return request.auth != null
-          && request.auth.token.get('admin', false) == true;
+          && request.auth.token.get('auth_time', 0) * 1000 > request.time.toMillis() - 8 * 3600 * 1000;
+    }
+
+    // Admin and front-desk staff
+    function isStaff() {
+      return deskEmail()
+          && request.auth.token.email in ['brightfitness69@gmail.com', 'montag302@gmail.com', 'brightfitness69+test@gmail.com'];
+    }
+
+    // Admin only
+    function isAdmin() {
+      return deskEmail()
+          && request.auth.token.email in ['brightfitness69@gmail.com'];
+    }
+
+    // Admin website check (old custom claim, kept for older sessions)
+    function isAdminSite() {
+      return isStaff()
+          || (request.auth != null && request.auth.token.get('admin', false) == true);
     }
 
     // Slot capacity and transaction helpers
@@ -68,9 +93,12 @@ service cloud.firestore {
     function validNotifPrefs(p) {
       return p is map
           && p.keys().hasOnly([
-              'visitReminders', 'crowdAlerts', 'promotions', 'workoutReminders'
+              'visitReminders', 'crowdAlerts', 'promotions', 'workoutReminders',
+              'equipmentAlerts', 'equipmentAll'
           ])
           && (!('visitReminders' in p) || p.visitReminders is bool)
+          && (!('equipmentAlerts' in p) || p.equipmentAlerts is bool)
+          && (!('equipmentAll' in p) || p.equipmentAll is bool)
           && (!('crowdAlerts' in p) || p.crowdAlerts is bool)
           && (!('promotions' in p) || p.promotions is bool)
           && (!('workoutReminders' in p) || p.workoutReminders is bool);
@@ -158,6 +186,10 @@ service cloud.firestore {
           );
 
       allow delete: if false;
+
+      // Admin website: staff read and edit every profile, only the admin removes one.
+      allow read, create, update: if isStaff();
+      allow delete: if isAdmin();
     }
 
 
@@ -180,8 +212,9 @@ service cloud.firestore {
               || request.resource.data.mock == false
           );
 
-      // Only the admin website/server can modify payment requests.
-      allow update, delete: if false;
+      // Only the admin website can modify payment requests.
+      allow read, update: if isStaff();
+      allow delete: if isAdmin();
     }
 
 
@@ -335,33 +368,32 @@ service cloud.firestore {
     // Membership plans
     match /rates/{rateId} {
       allow read: if request.auth != null;
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
     // Gym information
     match /settings/gymInfo {
       allow read: if request.auth != null;
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
     // Published app theme; readable before login.
     match /settings/appTheme {
       allow read: if true;
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
     // Live gym occupancy
     match /settings/occupancy {
       allow read: if request.auth != null;
-      allow write: if false;
+      allow write: if isStaff();
     }
 
 
     // =====================================================================
     // NOTIFICATIONS
-    // Created ONLY by the admin website / its reminder job (service account,
-    // which bypasses these rules). Members can read their own inbox and mark
-    // items as read, nothing else.
+    // Created ONLY by the admin website and its reminder job (signed-in staff).
+    // Members can read their own inbox and mark items as read, nothing else.
     // =====================================================================
 
     match /notifications/{uid}/items/{itemId} {
@@ -379,6 +411,10 @@ service cloud.firestore {
           );
 
       allow create, delete: if false;
+
+      // Admin website: writes inbox notices (desk actions and the reminder job).
+      allow read, create, update: if isStaff();
+      allow delete: if isAdmin();
     }
 
     // This phone's push token -> its owner. The document ID is the FCM token.
@@ -403,22 +439,104 @@ service cloud.firestore {
     // sessions with the admin claim may read them; nobody writes from a client.
     match /announcements/{announcementId} {
       allow read: if isAdminSite();
-      allow write: if false;
+      allow write: if isAdmin();
     }
 
-    // pushRetry/{id} and settings/notifCron are server-only (default deny below).
+    // pushRetry/{id} is closed (default deny below).
 
 
-    // Face templates remain inaccessible to the app.
-    // The admin website service account handles face-template operations.
+    // =====================================================================
+    // EQUIPMENT (status written by the admin website)
+    // =====================================================================
+    // Members can read every machine's status. The only thing they may change is
+    // their OWN uid in "followers" ("tell me when it's back"): add it or remove it.
+    match /equipment/{equipmentId} {
+      allow read: if isVerified() || isAdminSite();
+
+      allow update: if isVerified()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers'])
+          && request.resource.data.followers is list
+          && request.resource.data.followers.size() <= 2000
+          && request.resource.data.followers.toSet()
+              .difference(resource.data.get('followers', []).toSet())
+              .hasOnly([request.auth.uid])
+          && resource.data.get('followers', []).toSet()
+              .difference(request.resource.data.followers.toSet())
+              .hasOnly([request.auth.uid]);
+
+      allow create, delete: if false;
+
+      // Admin website: staff change status, the admin adds and removes machines.
+      allow update: if isStaff();
+      allow create, delete: if isAdmin();
+    }
+
+    // audit, history, reviews and backups (Reports): see ADMIN WEBSITE DATA below.
+
+
+    // =====================================================================
+    // ADMIN WEBSITE DATA (no app access)
+    // =====================================================================
+
+    // Sign-in approvals: the emailed link, opened on a phone, approves the computer that typed the password.
+    // Only the staff member who owns the link can write it, only once; the waiting computer reads and removes it.
+    match /loginApprovals/{nonce} {
+      allow create: if isVerified()
+          && request.auth.token.email in ['brightfitness69@gmail.com', 'montag302@gmail.com', 'brightfitness69+test@gmail.com']
+          && nonce.matches('^[0-9a-f]{32}$')
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.email == request.auth.token.email;
+      allow read, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow update: if false;
+    }
+
+    // Passkeys: the PUBLIC key of each staff passkey (the private key never leaves the phone or laptop).
+    // Saved after a full sign-in; read by the same account at the next sign-in to check the fingerprint / face / PIN.
+    match /passkeys/{id} {
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow create: if isStaff()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'pub', 'alg', 'name', 'rp', 'createdAt', 'lastUsed']);
+      allow update: if request.auth != null && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastUsed']);
+      allow delete: if (request.auth != null && resource.data.uid == request.auth.uid) || isAdmin();
+    }
+
+    // Front desk records
+    match /checkins/{id} { allow read, write: if isStaff(); }
+    match /walkins/{id}  { allow read, write: if isStaff(); }
+    match /walkqr/{id}   { allow read, write: if isStaff(); }
+    match /notices/{id}  { allow read, create, update: if isStaff(); allow delete: if isAdmin(); }
+
+    // Payments: staff record and void them, only the admin deletes one.
+    match /payments/{id} { allow read, create, update: if isStaff(); allow delete: if isAdmin(); }
+
+    // Desk settings: open/close and capacity, reminder job clock, admin theme.
+    match /settings/gym       { allow read, write: if isStaff(); }
+    match /settings/notifCron { allow read, write: if isStaff(); }
+    match /settings/theme     { allow read: if isStaff(); allow write: if isAdmin(); }
+    match /themeImages/{id}   { allow read: if isStaff(); allow write: if isAdmin(); }
+    // Backups and restore read and write the whole settings collection.
+    match /settings/{doc}     { allow read, write: if isAdmin(); }
+
+    // Face templates: used at the face check-in desk, managed by the admin.
+    match /faces/{mid} { allow read: if isStaff(); allow write: if isAdmin(); }
+
+    // Reports: the activity log and record history can be added to but never edited.
+    match /audit/{id}   { allow create: if isStaff(); allow read: if isAdmin(); allow update, delete: if false; }
+    match /history/{id} { allow create: if isStaff(); allow read: if isAdmin(); allow update, delete: if false; }
+    match /reviews/{id} { allow read, write: if isAdmin(); }
+    match /backups/{id}     { allow read, write: if isAdmin(); }
+    match /backupParts/{id} { allow read, write: if isAdmin(); }
 
 
     // =====================================================================
     // DEFAULT DENY
     // =====================================================================
 
-    // Everything not explicitly allowed above is server-only.
-    // The admin website's service account bypasses Firestore rules.
+    // Everything not explicitly allowed above is closed.
     match /{document=**} {
       allow read, write: if false;
     }

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Profile > About Bright Fitness / FitSync: Terms and Conditions + Privacy Policy.
+     One screen (LegalActivity) shows either document. Each clause = title + body; the numbering
+     comes from the position in the array. Keep *_titles and *_bodies the same length.
+     Bullets are plain "• " lines. Email addresses are auto-linked (yellow). -->
+<resources>
+    <string name="about_label">About Bright Fitness / FitSync</string>
+    <string name="about_terms">Terms and Conditions</string>
+    <string name="about_privacy">Privacy Policy</string>
+
+    <string name="legal_back_desc">Back</string>
+    <string name="legal_terms_title">Terms &amp; Conditions</string>
+    <string name="legal_privacy_title">Privacy Policy</string>
+    <string name="legal_updated">Last updated · Nov 5, 2026</string>
+    <string name="legal_footer">Bright Fitness · FitSync</string>
+    <string name="legal_terms_intro">Please read these terms before using FitSync, the member app of Bright Fitness. They explain your rights and responsibilities as a member.</string>
+    <string name="legal_privacy_intro">Your privacy matters to us. This policy explains what FitSync collects, why we collect it, and the choices you have.</string>
+
+    <string-array name="legal_terms_titles">
+        <item>Acceptance of terms</item>
+        <item>Eligibility</item>
+        <item>Your account</item>
+        <item>Membership and payments</item>
+        <item>Gym access and check-in</item>
+        <item>Health and safety</item>
+        <item>Acceptable use</item>
+        <item>Notifications</item>
+        <item>Suspension and termination</item>
+        <item>Ownership</item>
+        <item>Service availability and liability</item>
+        <item>Changes to these terms</item>
+        <item>Governing law</item>
+        <item>Contact us</item>
+    </string-array>
+
+    <string-array name="legal_terms_bodies">
+        <item>By creating an account or using the FitSync app, you agree to these Terms and Conditions and to our Privacy Policy. If you do not agree, please do not use the app or the Bright Fitness services.</item>
+        <item>You must be at least 18 years old to use FitSync. If you are under 18, a parent or legal guardian must give permission by signing the gym\'s waiver before you use the services.</item>
+        <item>You are responsible for the accuracy of the details you give us and for keeping your login credentials private.
+• Verify your email when asked, and use only your own account.
+• Do not share your member pass, QR code, or face check-in with another person.
+• Tell us right away if you think someone else is using your account.</item>
+        <item>Membership plans, prices, and durations are shown in the app. A plan becomes active once your payment is confirmed by Bright Fitness.
+
+Refunds, freezes, and plan changes follow the gym\'s posted policy. Ask the front desk if you are unsure.</item>
+        <item>Your member pass, QR code, or face check-in is used to record attendance and enter the gym. Entry may be refused if your membership is inactive or expired, or if your identity cannot be verified.</item>
+        <item>Exercise carries a risk of injury. You confirm that you are physically fit to train, and you should talk to a doctor before starting a new program.
+
+Use equipment properly, follow staff instructions, and report any damaged or unsafe equipment. Bright Fitness is not responsible for injuries caused by misuse of equipment or ignoring safety instructions.</item>
+        <item>You agree not to:
+• Impersonate others or provide false information.
+• Harass members or staff, or post offensive or illegal content.
+• Try to break, reverse engineer, or interfere with the app or its security.
+• Use the app or the gym for commercial purposes without written approval.</item>
+        <item>We may send in-app and push notifications about your membership, payments, schedules, and gym announcements. You can manage notification settings in the app.</item>
+        <item>You may stop using FitSync and ask to close your account at any time. Bright Fitness may suspend or end your membership if you breach these terms or put the safety of others at risk.</item>
+        <item>The app, its design, logo, and content belong to Bright Fitness and FitSync. You may not copy or reuse them without permission.</item>
+        <item>We work to keep FitSync running, but we cannot promise it will always be available or error-free. To the extent allowed by law, Bright Fitness is not liable for indirect losses from using, or being unable to use, the app.</item>
+        <item>We may update these terms from time to time. Important changes will be announced in the app. Continuing to use FitSync after an update means you accept the new terms.</item>
+        <item>These terms are governed by the laws of the Republic of the Philippines.</item>
+        <item>Questions about these terms? Reach Bright Fitness at brightfitness69@gmail.com or ask at the front desk.</item>
+    </string-array>
+
+    <string-array name="legal_privacy_titles">
+        <item>Who we are</item>
+        <item>Information we collect</item>
+        <item>How we use your information</item>
+        <item>Face data and consent</item>
+        <item>Who we share it with</item>
+        <item>How long we keep it</item>
+        <item>How we protect it</item>
+        <item>Your rights</item>
+        <item>Children</item>
+        <item>Changes to this policy</item>
+        <item>Contact us</item>
+    </string-array>
+
+    <string-array name="legal_privacy_bodies">
+        <item>Bright Fitness operates the FitSync app and is responsible for the personal information you give us. We handle your data in line with the Philippine Data Privacy Act of 2012 (Republic Act 10173).</item>
+        <item>• Account details: name, email, mobile number, birthdate, gender, and password (stored securely).
+• Address: region, province, city, and barangay.
+• Membership and payments: plan, status, and payment confirmation records.
+• Attendance: check-in and check-out records from your QR pass or face check-in.
+• Face photo (optional): only if you add one and give consent.
+• Device data: notification token and basic technical logs.</item>
+        <item>• Create and secure your account, including email verification.
+• Manage your membership and confirm payments.
+• Verify your identity and record gym attendance.
+• Send membership, payment, and gym notifications.
+• Improve the app, prevent fraud, and meet legal duties.</item>
+        <item>Face check-in is optional. Your face photo is used only to verify it is you when you enter the gym. You can turn consent off or change your photo any time under Profile details, Face ID.</item>
+        <item>We do not sell your personal information. We share it only with:
+• Trusted service providers that help us run the app, such as hosting, authentication, email, and notifications, under confidentiality terms.
+• Authorities, when the law requires it.
+
+Gym staff can see only what they need to manage your membership and attendance.</item>
+        <item>We keep your information while your account is active and as long as needed for the purposes above or as required by law. Afterward it is deleted or anonymized.</item>
+        <item>We use access controls, encrypted connections, and secure sign-in to protect your data. No system is completely risk-free, so please keep your password and device secure.</item>
+        <item>Under the Data Privacy Act you may:
+• Access and correct your information, and update your name and address in Profile details.
+• Object to or withdraw consent for certain processing, including face check-in.
+• Ask for your data to be deleted or blocked, and request a copy.
+• File a complaint with the National Privacy Commission.</item>
+        <item>FitSync is meant for adults. Members under 18 need a parent or guardian\'s permission through the gym\'s waiver. We do not knowingly collect data from minors without it.</item>
+        <item>We may update this policy from time to time. We will tell you about important changes in the app.</item>
+        <item>For privacy questions or to use your rights, contact our data protection contact at brightfitness69@gmail.com.</item>
+    </string-array>
+</resources>
