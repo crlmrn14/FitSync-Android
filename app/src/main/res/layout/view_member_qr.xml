@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Attendance QR block for the Pass tab. Filled by MemberQr.bind(...).
-     Both groups start hidden; Java shows exactly one of them. -->
+<!-- Shared QR block for Profile and the digital membership card. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -18,7 +17,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp">
 
-        <!-- Active membership: the QR -->
+        <!-- Live QR -->
         <LinearLayout
             android:id="@+id/qrActiveGroup"
             android:layout_width="match_parent"
@@ -53,6 +52,7 @@
             </FrameLayout>
 
             <TextView
+                android:id="@+id/qrCaption"
                 style="@style/Fs.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -64,7 +64,7 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <!-- No active membership: message instead of a QR -->
+        <!-- Unavailable QR -->
         <LinearLayout
             android:id="@+id/qrLockedGroup"
             android:layout_width="match_parent"

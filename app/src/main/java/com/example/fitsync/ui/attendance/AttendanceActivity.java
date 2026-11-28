@@ -12,7 +12,7 @@ import com.example.fitsync.ui.home.HomeViewModel;
 import com.example.fitsync.util.MemberQr;
 
 /**
- * Attendance screen: shows the member's own QR (view only), drawn by the existing MemberQr code.
+ * Digital membership card with the member's live attendance QR.
  * There is no camera scanner; check-in / check-out is done at the front desk on the admin website.
  */
 public class AttendanceActivity extends AppCompatActivity {
@@ -31,11 +31,10 @@ public class AttendanceActivity extends AppCompatActivity {
         myQrStatusText = findViewById(R.id.myQrStatusText);
         findViewById(R.id.backButton).setOnClickListener(v -> finish());
 
-        // Same user data + same QR / eligibility code as the Pass tab
         homeViewModel.getUser().observe(this, user -> {
             if (user == null) return;
             myQrStatusText.setVisibility(View.GONE);
-            MemberQr.bind(myQrPanel, user);
+            MemberQr.bindCard(myQrPanel, user);
         });
         homeViewModel.getError().observe(this, message -> {
             if (homeViewModel.getUser().getValue() == null) {
