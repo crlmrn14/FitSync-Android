@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Yellow header with the slanted bottom edge (polygon 0 0, 100% 0, 100% 84%, 0 100%) -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="390dp"
-    android:height="300dp"
-    android:viewportWidth="390"
-    android:viewportHeight="300">
-    <path android:fillColor="@color/fs_yellow" android:pathData="M0,0H390V252L0,300Z" />
-</vector>

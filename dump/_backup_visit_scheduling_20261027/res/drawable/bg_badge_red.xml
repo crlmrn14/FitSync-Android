@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Bell badge with the unread count (pill, grows for "12" or "99+") -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/fs_red" />
-    <corners android:radius="9dp" />
-</shape>

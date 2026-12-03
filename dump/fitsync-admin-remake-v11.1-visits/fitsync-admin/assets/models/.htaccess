@@ -1,4 +1,0 @@
-# The face-recognition model manifests are .json files; the main .htaccess blocks .json, so allow them here only.
-<FilesMatch "\.(json|bin)$">
-  Require all granted
-</FilesMatch>
