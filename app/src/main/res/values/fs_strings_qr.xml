@@ -5,6 +5,12 @@
     <string name="qr_active_line">%1$s · until %2$s</string>
     <string name="qr_caption">Show this QR at the front desk to check in or out. It changes every 30 seconds, so screenshots will not work.</string>
     <string name="qr_refresh_in">New code in %1$d s</string>
+    <string name="qr_card_gym_name">Bright Fitness Gym</string>
+    <string name="qr_card_member_id">Member ID %1$s</string>
+    <string name="qr_card_expiration">Expiration date %1$s</string>
+    <string name="qr_card_renewal">Renew at the front desk to check in again.</string>
+    <string name="qr_card_expired_caption">Show this code to check out if you’re already inside.</string>
+    <string name="qr_card_expired_unavailable">A live QR code is unavailable for this membership.</string>
     <string name="qr_setup_title">Setting up your QR</string>
     <string name="qr_setup_body">Creating your secure attendance code. This takes a moment and needs an internet connection.</string>
     <string name="qr_setup_error">We couldn\'t set up your secure QR. Check your internet connection and reopen this tab.</string>

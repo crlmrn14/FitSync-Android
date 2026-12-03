@@ -17,7 +17,8 @@ import com.google.zxing.WriterException;
  *
  * The QR is a LIVE code (see MemberQrCode): member ID + 30-second time window + signature. It is redrawn
  * every 30 seconds and shows a countdown, so a screenshot stops working at the front desk.
- * The QR is only shown when the membership is active; otherwise a message is shown instead.
+ * The membership card can also display an expired member's existing QR. The front desk still
+ * determines whether a scan can check the member in.
  * The first time, the member's QR secret is created and saved to users/{uid}.qrSecret.
  */
 public final class MemberQr {
@@ -25,6 +26,14 @@ public final class MemberQr {
     private MemberQr() { }
 
     public static void bind(View root, User user) {
+        bind(root, user, false);
+    }
+
+    public static void bindCard(View root, User user) {
+        bind(root, user, true);
+    }
+
+    private static void bind(View root, User user, boolean membershipCard) {
         Context context = root.getContext();
         View activeGroup = root.findViewById(R.id.qrActiveGroup);
         View lockedGroup = root.findViewById(R.id.qrLockedGroup);
@@ -39,33 +48,46 @@ public final class MemberQr {
         String uid = firebaseUser == null ? null : firebaseUser.getUid();
         String memberId = Membership.memberIdFor(user.getMemberId(), uid);
         Membership.Status status = Membership.statusOf(user.getAccountStatus(), user.getMembershipExp());
+        String secret = user.getQrSecret();
+        boolean expiredCard = membershipCard && status == Membership.Status.EXPIRED;
+        if (membershipCard) bindCardDetails(root, user, memberId, status);
 
-        if (status == Membership.Status.ACTIVE) {
+        if (status == Membership.Status.ACTIVE || (expiredCard && MemberQrCode.isValidSecret(secret))) {
             if (memberId == null) {
                 showLocked(activeGroup, lockedGroup, image, lockedTitle, lockedText,
                         context.getString(R.string.qr_error_title), context.getString(R.string.qr_error_body));
                 return;
             }
-            String secret = user.getQrSecret();
             if (!MemberQrCode.isValidSecret(secret)) {
                 // First time: create the secret, save it, then draw the code once Firestore has it.
                 showLocked(activeGroup, lockedGroup, image, lockedTitle, lockedText,
                         context.getString(R.string.qr_setup_title), context.getString(R.string.qr_setup_body));
-                createSecret(root, user);
+                createSecret(root, user, membershipCard);
                 return;
             }
-            String plan = user.getMembershipType() == null || user.getMembershipType().trim().isEmpty()
-                    ? context.getString(R.string.qr_status_active) : user.getMembershipType().trim();
-            String planLine = context.getString(R.string.qr_active_line, plan,
-                    DateHelper.isoToReadable(user.getMembershipExp().trim()));
+            String planLine = "";
+            if (!membershipCard) {
+                String plan = user.getMembershipType() == null || user.getMembershipType().trim().isEmpty()
+                        ? context.getString(R.string.qr_status_active) : user.getMembershipType().trim();
+                planLine = context.getString(R.string.qr_active_line, plan,
+                        DateHelper.isoToReadable(user.getMembershipExp().trim()));
+            }
             if (!draw(context, image, statusText, memberId, secret, planLine)) {
                 showLocked(activeGroup, lockedGroup, image, lockedTitle, lockedText,
                         context.getString(R.string.qr_error_title), context.getString(R.string.qr_error_body));
                 return;
             }
+            TextView caption = root.findViewById(R.id.qrCaption);
+            caption.setText(expiredCard ? R.string.qr_card_expired_caption : R.string.qr_caption);
             activeGroup.setVisibility(View.VISIBLE);
             lockedGroup.setVisibility(View.GONE);
             startTicker(root, context, image, statusText, memberId, secret, planLine);
+            return;
+        }
+
+        if (expiredCard) {
+            showLocked(activeGroup, lockedGroup, image, lockedTitle, lockedText,
+                    context.getString(R.string.qr_error_title), context.getString(R.string.qr_card_expired_unavailable));
             return;
         }
 
@@ -89,6 +111,47 @@ public final class MemberQr {
         showLocked(activeGroup, lockedGroup, image, lockedTitle, lockedText, title, body);
     }
 
+    private static void bindCardDetails(View root, User user, String memberId, Membership.Status status) {
+        Context context = root.getContext();
+        TextView name = root.findViewById(R.id.qrCardName);
+        TextView id = root.findViewById(R.id.qrCardMemberId);
+        TextView membershipStatus = root.findViewById(R.id.qrCardStatus);
+        TextView expiration = root.findViewById(R.id.qrCardExpiration);
+
+        String fullName = user.getFullName();
+        name.setText(fullName.isEmpty() ? context.getString(R.string.hdr_member) : fullName);
+        id.setVisibility(memberId == null ? View.GONE : View.VISIBLE);
+        if (memberId != null) id.setText(context.getString(R.string.qr_card_member_id, memberId));
+
+        int statusLabel = R.string.qr_none_title;
+        int statusColor = R.color.fs_muted;
+        switch (status) {
+            case ACTIVE:
+                statusLabel = R.string.qr_status_active;
+                statusColor = R.color.fs_ok;
+                break;
+            case EXPIRED:
+                statusLabel = R.string.qr_expired_title;
+                statusColor = R.color.fs_yellow;
+                break;
+            case INACTIVE:
+                statusLabel = R.string.qr_inactive_title;
+                break;
+        }
+        membershipStatus.setText(statusLabel);
+        membershipStatus.setTextColor(context.getColor(statusColor));
+
+        String expiry = user.getMembershipExp() == null ? "" : user.getMembershipExp().trim();
+        String readableExpiry = DateHelper.isoToReadable(expiry);
+        boolean hasExpiration = !readableExpiry.equals(expiry);
+        expiration.setVisibility(hasExpiration ? View.VISIBLE : View.GONE);
+        if (hasExpiration) expiration.setText(context.getString(R.string.qr_card_expiration, readableExpiry));
+
+        root.findViewById(R.id.qrCardRenewal).setVisibility(
+                status == Membership.Status.EXPIRED ? View.VISIBLE : View.GONE);
+        root.findViewById(R.id.qrCardDetails).setVisibility(View.VISIBLE);
+    }
+
     /** Draws the code for the current 30-second window (only when the window changed) and the countdown. */
     private static boolean draw(Context context, ImageView image, TextView statusText,
                                 String memberId, String secret, String planLine) {
@@ -103,8 +166,8 @@ public final class MemberQr {
         } catch (WriterException e) {
             return false;
         }
-        statusText.setText(planLine + "\n"
-                + context.getString(R.string.qr_refresh_in, MemberQrCode.secondsLeft(now)));
+        String countdown = context.getString(R.string.qr_refresh_in, MemberQrCode.secondsLeft(now));
+        statusText.setText(planLine.isEmpty() ? countdown : planLine + "\n" + countdown);
         return true;
     }
 
@@ -133,7 +196,7 @@ public final class MemberQr {
     }
 
     /** Saves a new users/{uid}.qrSecret once, then binds again with it. */
-    private static void createSecret(View root, User user) {
+    private static void createSecret(View root, User user, boolean membershipCard) {
         if (Boolean.TRUE.equals(root.getTag(R.id.memberQrSaving))) return;   // already saving
         root.setTag(R.id.memberQrSaving, Boolean.TRUE);
         String secret = MemberQrCode.newSecret();
@@ -142,7 +205,7 @@ public final class MemberQr {
             public void onSuccess() {
                 root.setTag(R.id.memberQrSaving, null);
                 user.setQrSecret(secret);
-                if (root.isAttachedToWindow()) bind(root, user);
+                if (root.isAttachedToWindow()) bind(root, user, membershipCard);
             }
 
             @Override

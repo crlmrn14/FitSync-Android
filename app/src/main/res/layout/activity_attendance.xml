@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Attendance screen: the member's own QR (view only). No camera scanner. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -34,24 +33,22 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="@string/att_title"
-            android:textSize="48dp" />
+            android:textSize="36sp" />
     </LinearLayout>
 
-    <!-- The existing member QR block, filled by MemberQr.bind(...) -->
     <ScrollView
         android:id="@+id/myQrPanel"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="16dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
+        android:layout_weight="1">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="22dp"
-            android:paddingEnd="22dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:paddingBottom="22dp">
 
             <TextView
@@ -62,7 +59,91 @@
                 android:text="@string/att_myqr_loading"
                 android:textColor="@color/fs_text" />
 
-            <include layout="@layout/view_member_qr" />
+            <LinearLayout
+                android:id="@+id/qrCardDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_fs_card"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:importantForAccessibility="no"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/logo_bright" />
+
+                        <TextView
+                            style="@style/Fs.Label"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="@string/qr_card_gym_name"
+                            android:textColor="@color/fs_yellow"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/qrCardName"
+                        style="@style/Fs.Display"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:textSize="30sp" />
+
+                    <TextView
+                        android:id="@+id/qrCardMemberId"
+                        style="@style/Fs.Label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp" />
+
+                    <TextView
+                        android:id="@+id/qrCardStatus"
+                        style="@style/Fs.Label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/qrCardExpiration"
+                        style="@style/Fs.Label"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:letterSpacing="0.04"
+                        android:textAllCaps="false"
+                        android:textColor="@color/fs_text"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/qrCardRenewal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/qr_card_renewal"
+                        android:textColor="@color/fs_text"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <include layout="@layout/view_member_qr" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
