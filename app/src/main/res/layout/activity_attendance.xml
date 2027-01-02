@@ -130,16 +130,6 @@
                         android:textAllCaps="false"
                         android:textColor="@color/fs_text"
                         android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/qrCardRenewal"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:text="@string/qr_card_renewal"
-                        android:textColor="@color/fs_text"
-                        android:textSize="13sp"
-                        android:visibility="gone" />
                 </LinearLayout>
 
                 <include layout="@layout/view_member_qr" />

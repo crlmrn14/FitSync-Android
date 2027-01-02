@@ -51,6 +51,20 @@
                     android:scaleType="fitCenter" />
             </FrameLayout>
 
+            <!-- Expired membership only -->
+            <TextView
+                android:id="@+id/qrExpiredDate"
+                style="@style/Fs.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center"
+                android:letterSpacing="0.04"
+                android:textAllCaps="false"
+                android:textColor="@color/fs_yellow"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/qrCaption"
                 style="@style/Fs.Label"
@@ -62,6 +76,16 @@
                 android:text="@string/qr_caption"
                 android:textAllCaps="false"
                 android:textSize="11sp" />
+
+            <!-- Expired membership only -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/qrRenewButton"
+                style="@style/Fs.Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="14dp"
+                android:text="@string/qr_renew"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Unavailable QR -->

@@ -8,9 +8,6 @@
     <string name="qr_card_gym_name">Bright Fitness Gym</string>
     <string name="qr_card_member_id">Member ID %1$s</string>
     <string name="qr_card_expiration">Expiration date %1$s</string>
-    <string name="qr_card_renewal">Renew at the front desk to check in again.</string>
-    <string name="qr_card_expired_caption">Show this code to check out if you’re already inside.</string>
-    <string name="qr_card_expired_unavailable">A live QR code is unavailable for this membership.</string>
     <string name="qr_setup_title">Setting up your QR</string>
     <string name="qr_setup_body">Creating your secure attendance code. This takes a moment and needs an internet connection.</string>
     <string name="qr_setup_error">We couldn\'t set up your secure QR. Check your internet connection and reopen this tab.</string>
@@ -18,7 +15,9 @@
     <string name="qr_none_title">No active membership</string>
     <string name="qr_none_body">Your account doesn\'t have a membership plan yet. Get one at the front desk to unlock your attendance QR.</string>
     <string name="qr_expired_title">Membership expired</string>
-    <string name="qr_expired_body">Your membership expired on %1$s. Renew at the front desk to use your QR again.</string>
+    <string name="qr_expired_on">Expired on %1$s</string>
+    <string name="qr_expired_caption">Show this at the front desk to renew</string>
+    <string name="qr_renew">Renew</string>
     <string name="qr_inactive_title">Account inactive</string>
     <string name="qr_inactive_body">Your account is inactive, so attendance is paused. Please contact the front desk.</string>
     <string name="qr_error_title">QR unavailable</string>

@@ -1,10 +1,11 @@
 package com.example.fitsync.ui.attendance;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
 
 import android.os.SystemClock;
 import android.view.View;
@@ -18,6 +19,7 @@ import com.example.fitsync.R;
 import com.example.fitsync.data.model.User;
 import com.example.fitsync.util.MemberQr;
 import com.example.fitsync.util.MemberQrCode;
+import com.google.firebase.auth.FirebaseAuth;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -43,7 +45,9 @@ public class MembershipCardTest {
                 assertEquals(activity.getString(R.string.qr_status_active), text(panel, R.id.qrCardStatus));
                 assertEquals(activity.getString(R.string.qr_card_expiration, "January 10, 2099"),
                         text(panel, R.id.qrCardExpiration));
-                assertEquals(View.GONE, panel.findViewById(R.id.qrCardRenewal).getVisibility());
+                assertEquals(activity.getString(R.string.qr_caption), text(panel, R.id.qrCaption));
+                assertEquals(View.GONE, panel.findViewById(R.id.qrExpiredDate).getVisibility());
+                assertEquals(View.GONE, panel.findViewById(R.id.qrRenewButton).getVisibility());
             });
 
             String firstCode = displayedCode(screen);
@@ -68,31 +72,72 @@ public class MembershipCardTest {
     }
 
     @Test
-    public void expiredCardKeepsItsQrAndShowsARenewalReminder() {
+    public void expiredCardKeepsItsQrAndShowsHowToRenew() {
         try (ActivityScenario<AttendanceActivity> screen = ActivityScenario.launch(AttendanceActivity.class)) {
             screen.onActivity(activity -> {
                 View panel = showCard(activity, member("2020-01-10", SECRET));
                 assertEquals(activity.getString(R.string.qr_expired_title), text(panel, R.id.qrCardStatus));
-                assertEquals(View.VISIBLE, panel.findViewById(R.id.qrCardRenewal).getVisibility());
-                assertEquals(View.VISIBLE, panel.findViewById(R.id.qrActiveGroup).getVisibility());
-                assertEquals(activity.getString(R.string.qr_card_expired_caption), text(panel, R.id.qrCaption));
-                assertEquals(MEMBER_ID, MemberQrCode.memberIdIn(displayedCode(panel)));
+                assertExpiredQr(activity, panel);
             });
         }
     }
 
     @Test
-    public void expiredCardRemainsVisibleWithoutAnExistingQrSecret() {
+    public void expiredProfileShowsTheSameQrAndRenewButton() {
+        try (ActivityScenario<AttendanceActivity> screen = ActivityScenario.launch(AttendanceActivity.class)) {
+            screen.onActivity(activity ->
+                    assertExpiredQr(activity, showProfile(activity, member("2020-01-10", SECRET))));
+        }
+    }
+
+    @Test
+    public void membersWithoutAPlanAndInactiveMembersStayLocked() {
+        try (ActivityScenario<AttendanceActivity> screen = ActivityScenario.launch(AttendanceActivity.class)) {
+            screen.onActivity(activity -> {
+                User inactive = member("2020-01-10", SECRET);
+                inactive.setAccountStatus("inactive");
+                String noPlanTitle = activity.getString(R.string.qr_none_title);
+                String inactiveTitle = activity.getString(R.string.qr_inactive_title);
+                assertLocked(showCard(activity, member(null, SECRET)), noPlanTitle);
+                assertLocked(showProfile(activity, member(null, SECRET)), noPlanTitle);
+                assertLocked(showCard(activity, inactive), inactiveTitle);
+                assertLocked(showProfile(activity, inactive), inactiveTitle);
+            });
+        }
+    }
+
+    @Test
+    public void expiredMemberWithoutAQrSecretGoesThroughSetup() {
+        // Signed in, this would save a real secret to the live database. Signed out, the save fails at once.
+        assumeTrue(FirebaseAuth.getInstance().getCurrentUser() == null);
         try (ActivityScenario<AttendanceActivity> screen = ActivityScenario.launch(AttendanceActivity.class)) {
             screen.onActivity(activity -> {
                 View panel = showCard(activity, member("2020-01-10", null));
                 assertEquals(View.VISIBLE, panel.findViewById(R.id.qrCardDetails).getVisibility());
-                assertEquals(View.VISIBLE, panel.findViewById(R.id.qrCardRenewal).getVisibility());
-                assertEquals(View.GONE, panel.findViewById(R.id.qrActiveGroup).getVisibility());
-                assertEquals(View.VISIBLE, panel.findViewById(R.id.qrLockedGroup).getVisibility());
-                assertFalse(Boolean.TRUE.equals(panel.getTag(R.id.memberQrSaving)));
+                assertLocked(panel, activity.getString(R.string.qr_error_title));
+                assertEquals(activity.getString(R.string.qr_setup_error), text(panel, R.id.qrLockedText));
             });
         }
+    }
+
+    private static void assertExpiredQr(AttendanceActivity activity, View panel) {
+        assertEquals(View.VISIBLE, panel.findViewById(R.id.qrActiveGroup).getVisibility());
+        assertEquals(View.GONE, panel.findViewById(R.id.qrLockedGroup).getVisibility());
+        assertEquals(MEMBER_ID, MemberQrCode.memberIdIn(displayedCode(panel)));
+        assertEquals(View.VISIBLE, panel.findViewById(R.id.qrExpiredDate).getVisibility());
+        assertEquals(activity.getString(R.string.qr_expired_on, "January 10, 2020"),
+                text(panel, R.id.qrExpiredDate));
+        assertEquals(activity.getString(R.string.qr_expired_caption), text(panel, R.id.qrCaption));
+        View renew = panel.findViewById(R.id.qrRenewButton);
+        assertEquals(View.VISIBLE, renew.getVisibility());
+        assertTrue(renew.hasOnClickListeners());
+    }
+
+    private static void assertLocked(View panel, String title) {
+        assertEquals(View.GONE, panel.findViewById(R.id.qrActiveGroup).getVisibility());
+        assertEquals(View.VISIBLE, panel.findViewById(R.id.qrLockedGroup).getVisibility());
+        assertEquals(title, text(panel, R.id.qrLockedTitle));
+        assertNull(((ImageView) panel.findViewById(R.id.memberQrImage)).getDrawable());
     }
 
     private static User member(String expiration, String secret) {
@@ -113,6 +158,13 @@ public class MembershipCardTest {
         panel.findViewById(R.id.myQrStatusText).setVisibility(View.GONE);
         MemberQr.bindCard(panel, user);
         return panel;
+    }
+
+    private static View showProfile(AttendanceActivity activity, User user) {
+        activity.setContentView(R.layout.fragment_profile);
+        View profile = activity.findViewById(android.R.id.content);
+        MemberQr.bind(profile, user);
+        return profile;
     }
 
     private static String displayedCode(ActivityScenario<AttendanceActivity> screen) {

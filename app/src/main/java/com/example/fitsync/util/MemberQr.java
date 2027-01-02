@@ -8,6 +8,7 @@ import android.widget.TextView;
 import com.example.fitsync.R;
 import com.example.fitsync.data.AuthRepository;
 import com.example.fitsync.data.model.User;
+import com.example.fitsync.ui.membership.MembershipPurchaseActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.zxing.WriterException;
@@ -17,8 +18,9 @@ import com.google.zxing.WriterException;
  *
  * The QR is a LIVE code (see MemberQrCode): member ID + 30-second time window + signature. It is redrawn
  * every 30 seconds and shows a countdown, so a screenshot stops working at the front desk.
- * The membership card can also display an expired member's existing QR. The front desk still
- * determines whether a scan can check the member in.
+ * An expired member keeps the live QR, with the end date and a Renew button under it. The front desk
+ * still determines whether a scan can check the member in. Members without a plan and inactive members
+ * see the locked panel instead.
  * The first time, the member's QR secret is created and saved to users/{uid}.qrSecret.
  */
 public final class MemberQr {
@@ -49,10 +51,10 @@ public final class MemberQr {
         String memberId = Membership.memberIdFor(user.getMemberId(), uid);
         Membership.Status status = Membership.statusOf(user.getAccountStatus(), user.getMembershipExp());
         String secret = user.getQrSecret();
-        boolean expiredCard = membershipCard && status == Membership.Status.EXPIRED;
+        boolean expired = status == Membership.Status.EXPIRED;
         if (membershipCard) bindCardDetails(root, user, memberId, status);
 
-        if (status == Membership.Status.ACTIVE || (expiredCard && MemberQrCode.isValidSecret(secret))) {
+        if (status == Membership.Status.ACTIVE || expired) {
             if (memberId == null) {
                 showLocked(activeGroup, lockedGroup, image, lockedTitle, lockedText,
                         context.getString(R.string.qr_error_title), context.getString(R.string.qr_error_body));
@@ -66,7 +68,7 @@ public final class MemberQr {
                 return;
             }
             String planLine = "";
-            if (!membershipCard) {
+            if (!membershipCard && !expired) {
                 String plan = user.getMembershipType() == null || user.getMembershipType().trim().isEmpty()
                         ? context.getString(R.string.qr_status_active) : user.getMembershipType().trim();
                 planLine = context.getString(R.string.qr_active_line, plan,
@@ -78,27 +80,17 @@ public final class MemberQr {
                 return;
             }
             TextView caption = root.findViewById(R.id.qrCaption);
-            caption.setText(expiredCard ? R.string.qr_card_expired_caption : R.string.qr_caption);
+            caption.setText(expired ? R.string.qr_expired_caption : R.string.qr_caption);
+            bindRenewal(root, user, expired);
             activeGroup.setVisibility(View.VISIBLE);
             lockedGroup.setVisibility(View.GONE);
             startTicker(root, context, image, statusText, memberId, secret, planLine);
             return;
         }
 
-        if (expiredCard) {
-            showLocked(activeGroup, lockedGroup, image, lockedTitle, lockedText,
-                    context.getString(R.string.qr_error_title), context.getString(R.string.qr_card_expired_unavailable));
-            return;
-        }
-
         String title;
         String body;
         switch (status) {
-            case EXPIRED:
-                title = context.getString(R.string.qr_expired_title);
-                body = context.getString(R.string.qr_expired_body,
-                        DateHelper.isoToReadable(user.getMembershipExp().trim()));
-                break;
             case INACTIVE:
                 title = context.getString(R.string.qr_inactive_title);
                 body = context.getString(R.string.qr_inactive_body);
@@ -109,6 +101,20 @@ public final class MemberQr {
                 break;
         }
         showLocked(activeGroup, lockedGroup, image, lockedTitle, lockedText, title, body);
+    }
+
+    /** End date and Renew button, shown only with an expired member's QR. */
+    private static void bindRenewal(View root, User user, boolean expired) {
+        Context context = root.getContext();
+        TextView date = root.findViewById(R.id.qrExpiredDate);
+        View renew = root.findViewById(R.id.qrRenewButton);
+        date.setVisibility(expired ? View.VISIBLE : View.GONE);
+        renew.setVisibility(expired ? View.VISIBLE : View.GONE);
+        if (!expired) return;
+        date.setText(context.getString(R.string.qr_expired_on,
+                DateHelper.isoToReadable(user.getMembershipExp().trim())));
+        renew.setOnClickListener(v ->
+                context.startActivity(MembershipPurchaseActivity.intent(context, null)));
     }
 
     private static void bindCardDetails(View root, User user, String memberId, Membership.Status status) {
@@ -147,8 +153,6 @@ public final class MemberQr {
         expiration.setVisibility(hasExpiration ? View.VISIBLE : View.GONE);
         if (hasExpiration) expiration.setText(context.getString(R.string.qr_card_expiration, readableExpiry));
 
-        root.findViewById(R.id.qrCardRenewal).setVisibility(
-                status == Membership.Status.EXPIRED ? View.VISIBLE : View.GONE);
         root.findViewById(R.id.qrCardDetails).setVisibility(View.VISIBLE);
     }
 
